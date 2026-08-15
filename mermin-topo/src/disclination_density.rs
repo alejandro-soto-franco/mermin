@@ -18,7 +18,7 @@
 //! q = 1/(2 pi S_N^2) * contour integral of eps_uv Q_ua d_k Q_va dl_k
 //! ```
 //!
-//! has, after Stokes, a density that is not singular. In their words, for the
+//! has, after Stokes, a density that stays finite. In their words, for the
 //! director the density is a Dirac delta at the core, while for the Q form "this
 //! density is a diffuse scalar field with maxima or minima located at defect
 //! cores". A diffuse field is what a grid can hold.
@@ -39,15 +39,14 @@
 //!
 //! Away from a core, a constant `S` sends `(Qxx, Qxy)` round a circle, which
 //! sweeps no area in order parameter space, so the Jacobian vanishes. At the
-//! core that argument does not apply, because the director is singular there and
-//! the map is not smooth. The charge therefore survives either way, and measured
-//! on a synthetic `+1/2` core the integral is `+0.5` to four decimals whether or
-//! not `S` varies.
+//! core the director is singular and the map loses its smoothness, so that
+//! argument lapses and the charge survives either way. Measured on a synthetic
+//! `+1/2` core the integral is `+0.5` to four decimals for either magnitude.
 //!
 //! What changes is where the density lives:
 //!
 //! | order parameter | integral | cells holding 90% of `|rho|` |
-//! |---|---|---|
+//! |-|-|-|
 //! | dips to zero at the core | `+0.5000` | 4162 |
 //! | held constant | `+0.5000` | 8 |
 //!
@@ -55,8 +54,8 @@
 //! the delta function the director route already gives, and the advantage over
 //! holonomy is lost. Passing a real coherence or k-atic magnitude is what makes
 //! the density diffuse enough for a grid to integrate comfortably, and it is
-//! what lets the centroid place a core between samples. So the magnitude is
-//! worth supplying, but its absence degrades the method rather than breaking it.
+//! what lets the centroid place a core between samples. Supply the magnitude
+//! where there is one; its absence degrades the method rather than breaking it.
 //!
 //! # It can also fire where there is no defect
 //!
@@ -64,10 +63,10 @@
 //! topological singularity where there is none", and give double-splay and
 //! double-twist as configurations where it is nonzero without a disclination.
 //! The contour integral round such a region still returns zero, so the integral
-//! is the arbiter, not the peak. That is why the charge reported here is the
-//! integral over the region rather than the height of the extremum, and why
-//! [`validate_poincare_hopf`](crate::validate_poincare_hopf) remains worth
-//! running: it checks that the interior sum matches the boundary winding.
+//! is the arbiter. The charge reported is therefore the integral over the
+//! region rather than the height of the extremum, and
+//! [`validate_poincare_hopf`](crate::validate_poincare_hopf) still applies: it
+//! checks that the interior sum matches the boundary winding.
 
 use crate::defects::Defect;
 use mermin_core::Real;
@@ -161,7 +160,8 @@ pub fn density_from_director(
 /// Cores located as regions of the density, with sub-pixel centres.
 ///
 /// A region is grown from cells whose density exceeds `rel` of the largest
-/// magnitude on the grid, split by sign so that a nearby pair is not merged. Its
+/// magnitude on the grid, split by sign so that a nearby pair stays two regions.
+/// Its
 /// charge is the integral over the region and its position the centroid weighted
 /// by density, which places the core between grid points rather than on one.
 ///
