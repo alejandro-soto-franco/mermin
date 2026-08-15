@@ -3,10 +3,14 @@
 pub mod defects;
 pub mod delaunay_defects;
 pub mod director_mesh;
+pub mod disclination_density;
 pub mod persistence;
 pub mod poincare_hopf;
 
 pub use defects::{Defect, detect_defects};
+pub use disclination_density::{
+    density_from_director, disclination_density, locate_defects_from_density,
+};
 pub use delaunay_defects::{DelaunayDefect, detect_defects_delaunay};
 pub use director_mesh::{directors_to_frames, embed_director_as_frame};
 pub use persistence::{PersistenceDiagram, PersistencePair, compute_persistence};
