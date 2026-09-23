@@ -12,6 +12,5 @@ readme = "README.md"
 [dependencies]
 mermin-core = { workspace = true }
 cartan-geo = { workspace = true }
-cartan-manifolds = { workspace = true }
 nalgebra = { workspace = true }
 serde = { workspace = true }

@@ -57,17 +57,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "cartan-optim"
-version = "0.6.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f5fd18fc07dabb2c0712ea5c05103c52e116679382ee734df3537a217987e894"
-dependencies = [
- "cartan-core",
- "cartan-manifolds",
- "libm",
-]
-
-[[package]]
 name = "cfg-if"
 version = "1.0.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -237,7 +226,6 @@ dependencies = [
 name = "mermin-core"
 version = "0.5.0"
 dependencies = [
- "nalgebra",
  "serde",
  "thiserror",
 ]
@@ -247,7 +235,6 @@ name = "mermin-orient"
 version = "0.5.0"
 dependencies = [
  "mermin-core",
- "ndarray",
  "rayon",
 ]
 
@@ -279,18 +266,13 @@ version = "0.5.0"
 dependencies = [
  "mermin-core",
  "rand 0.8.5",
- "rayon",
 ]
 
 [[package]]
 name = "mermin-theory"
 version = "0.5.0"
 dependencies = [
- "cartan-core",
- "cartan-optim",
  "mermin-core",
- "mermin-orient",
- "nalgebra",
  "serde",
  "serde_json",
 ]
@@ -300,7 +282,6 @@ name = "mermin-topo"
 version = "0.5.0"
 dependencies = [
  "cartan-geo",
- "cartan-manifolds",
  "mermin-core",
  "nalgebra",
  "serde",

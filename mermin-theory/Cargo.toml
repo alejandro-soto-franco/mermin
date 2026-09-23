@@ -11,9 +11,5 @@ readme = "README.md"
 
 [dependencies]
 mermin-core = { workspace = true }
-mermin-orient = { workspace = true }
-cartan-optim = { workspace = true }
-cartan-core = { workspace = true }
-nalgebra = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
