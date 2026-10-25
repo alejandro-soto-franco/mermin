@@ -26,6 +26,108 @@ fn gaussian_kernel(sigma: Real) -> Vec<Real> {
     kernel
 }
 
+/// Horizontal pass over the interior columns of one row: every column whose
+/// whole kernel window lies inside `src`. Columns within `kernel.len() / 2` of
+/// either end are left to the caller.
+fn convolve_row_interior(src: &[Real], kernel: &[Real], out: &mut [Real]) {
+    let radius = kernel.len() / 2;
+    let w = src.len();
+    assert!(out.len() >= w);
+    for col in radius..w.saturating_sub(radius) {
+        let mut val = 0.0;
+        for (ki, &kv) in kernel.iter().enumerate() {
+            // SAFETY: radius <= col < w - radius and ki <= 2 * radius, so
+            // col + ki - radius lies in [0, w).
+            val += unsafe { *src.get_unchecked(col + ki - radius) } * kv;
+        }
+        out[col] = val;
+    }
+}
+
+/// [`convolve_row_interior`] on three rows of one width at once.
+fn convolve_row_interior3(src: [&[Real]; 3], kernel: &[Real], out: [&mut [Real]; 3]) {
+    let radius = kernel.len() / 2;
+    let w = src[0].len();
+    assert!(src[1].len() == w && src[2].len() == w);
+    let [o1, o2, o3] = out;
+    assert!(o1.len() >= w && o2.len() >= w && o3.len() >= w);
+    for col in radius..w.saturating_sub(radius) {
+        let mut v1 = 0.0;
+        let mut v2 = 0.0;
+        let mut v3 = 0.0;
+        for (ki, &kv) in kernel.iter().enumerate() {
+            let idx = col + ki - radius;
+            // SAFETY: idx < w as in convolve_row_interior, and all three rows
+            // have length w.
+            unsafe {
+                v1 += *src[0].get_unchecked(idx) * kv;
+                v2 += *src[1].get_unchecked(idx) * kv;
+                v3 += *src[2].get_unchecked(idx) * kv;
+            }
+        }
+        o1[col] = v1;
+        o2[col] = v2;
+        o3[col] = v3;
+    }
+}
+
+/// True when output row `row` of a `w`-wide grid stored in `len` values has
+/// its whole vertical kernel window inside the grid.
+fn is_interior_row(row: usize, radius: usize, w: usize, len: usize) -> bool {
+    w > 0 && row >= radius && row.checked_add(radius).is_some_and(|end| end < len / w)
+}
+
+/// Vertical pass for an interior output row of the `w`-wide grid `temp`.
+/// Panics unless [`is_interior_row`] holds.
+fn convolve_col_interior(temp: &[Real], w: usize, row: usize, kernel: &[Real], out: &mut [Real]) {
+    let radius = kernel.len() / 2;
+    assert!(is_interior_row(row, radius, w, temp.len()) && out.len() >= w);
+    for col in 0..w {
+        let mut val = 0.0;
+        for (ki, &kv) in kernel.iter().enumerate() {
+            // SAFETY: row - radius <= src_row <= row + radius < temp.len() / w
+            // and col < w, so src_row * w + col < temp.len().
+            let src_row = row + ki - radius;
+            val += unsafe { *temp.get_unchecked(src_row * w + col) } * kv;
+        }
+        out[col] = val;
+    }
+}
+
+/// [`convolve_col_interior`] on three grids of one size at once.
+fn convolve_col_interior3(
+    temp: [&[Real]; 3],
+    w: usize,
+    row: usize,
+    kernel: &[Real],
+    out: [&mut [Real]; 3],
+) {
+    let radius = kernel.len() / 2;
+    let len = temp[0].len();
+    assert!(temp[1].len() == len && temp[2].len() == len);
+    assert!(is_interior_row(row, radius, w, len));
+    let [r1, r2, r3] = out;
+    assert!(r1.len() >= w && r2.len() >= w && r3.len() >= w);
+    for col in 0..w {
+        let mut v1 = 0.0;
+        let mut v2 = 0.0;
+        let mut v3 = 0.0;
+        for (ki, &kv) in kernel.iter().enumerate() {
+            let sr = (row + ki - radius) * w + col;
+            // SAFETY: sr < len as in convolve_col_interior, and all three
+            // grids have length len.
+            unsafe {
+                v1 += *temp[0].get_unchecked(sr) * kv;
+                v2 += *temp[1].get_unchecked(sr) * kv;
+                v3 += *temp[2].get_unchecked(sr) * kv;
+            }
+        }
+        r1[col] = v1;
+        r2[col] = v2;
+        r3[col] = v3;
+    }
+}
+
 /// Apply separable Gaussian blur to an ImageField.
 /// Parallelized with rayon. Uses zero-padding at boundaries.
 pub fn gaussian_blur(field: &ImageField, sigma: Real) -> ImageField {
@@ -45,16 +147,7 @@ pub fn gaussian_blur(field: &ImageField, sigma: Real) -> ImageField {
         .for_each(|(row, out_row)| {
             let src = &field.data[row * w..(row + 1) * w];
 
-            // Interior columns: no bounds check needed
-            for col in radius..w.saturating_sub(radius) {
-                let mut val = 0.0;
-                for (ki, &kv) in kernel.iter().enumerate() {
-                    // SAFETY: col + ki - radius is in [0, w) because
-                    // col >= radius and col < w - radius and ki < 2*radius+1
-                    val += unsafe { *src.get_unchecked(col + ki - radius) } * kv;
-                }
-                out_row[col] = val;
-            }
+            convolve_row_interior(src, &kernel, out_row);
 
             // Left boundary
             for col in 0..radius.min(w) {
@@ -88,16 +181,8 @@ pub fn gaussian_blur(field: &ImageField, sigma: Real) -> ImageField {
         .par_chunks_mut(w)
         .enumerate()
         .for_each(|(row, out_row)| {
-            // Interior rows: no bounds check
-            if row >= radius && row + radius < h {
-                for col in 0..w {
-                    let mut val = 0.0;
-                    for (ki, &kv) in kernel.iter().enumerate() {
-                        let src_row = row + ki - radius;
-                        val += unsafe { *temp_data.get_unchecked(src_row * w + col) } * kv;
-                    }
-                    out_row[col] = val;
-                }
+            if is_interior_row(row, radius, w, temp_data.len()) {
+                convolve_col_interior(&temp_data, w, row, &kernel, out_row);
             } else {
                 // Boundary rows
                 for col in 0..w {
@@ -151,22 +236,7 @@ pub fn gaussian_blur_triple(
             let s2 = &f2.data[row * w..(row + 1) * w];
             let s3 = &f3.data[row * w..(row + 1) * w];
 
-            for col in radius..w.saturating_sub(radius) {
-                let mut v1 = 0.0;
-                let mut v2 = 0.0;
-                let mut v3 = 0.0;
-                for (ki, &kv) in kernel.iter().enumerate() {
-                    let idx = col + ki - radius;
-                    unsafe {
-                        v1 += *s1.get_unchecked(idx) * kv;
-                        v2 += *s2.get_unchecked(idx) * kv;
-                        v3 += *s3.get_unchecked(idx) * kv;
-                    }
-                }
-                o1[col] = v1;
-                o2[col] = v2;
-                o3[col] = v3;
-            }
+            convolve_row_interior3([s1, s2, s3], &kernel, [&mut *o1, &mut *o2, &mut *o3]);
 
             // Boundaries
             for col in (0..radius.min(w)).chain(w.saturating_sub(radius)..w) {
@@ -198,23 +268,14 @@ pub fn gaussian_blur_triple(
         .zip(o3.par_chunks_mut(w))
         .enumerate()
         .for_each(|(row, ((r1, r2), r3))| {
-            if row >= radius && row + radius < h {
-                for col in 0..w {
-                    let mut v1 = 0.0;
-                    let mut v2 = 0.0;
-                    let mut v3 = 0.0;
-                    for (ki, &kv) in kernel.iter().enumerate() {
-                        let sr = (row + ki - radius) * w + col;
-                        unsafe {
-                            v1 += *t1.get_unchecked(sr) * kv;
-                            v2 += *t2.get_unchecked(sr) * kv;
-                            v3 += *t3.get_unchecked(sr) * kv;
-                        }
-                    }
-                    r1[col] = v1;
-                    r2[col] = v2;
-                    r3[col] = v3;
-                }
+            if is_interior_row(row, radius, w, n) {
+                convolve_col_interior3(
+                    [&t1, &t2, &t3],
+                    w,
+                    row,
+                    &kernel,
+                    [&mut *r1, &mut *r2, &mut *r3],
+                );
             } else {
                 for col in 0..w {
                     let mut v1 = 0.0;
@@ -302,5 +363,78 @@ mod tests {
                 "triple f3 mismatch at {i}"
             );
         }
+    }
+}
+
+/// Bounded model-checking proofs that the unchecked reads stay in bounds
+/// (`cargo kani -p mermin-orient`). Kani checks every `get_unchecked` read,
+/// every slice index and every arithmetic overflow for all sizes up to the
+/// bounds below. The data are zeros: only the indices matter.
+#[cfg(kani)]
+mod kani_proofs {
+    use super::*;
+
+    /// Largest row width, grid height and kernel length covered.
+    const MAX_W: usize = 6;
+    const MAX_H: usize = 6;
+    const MAX_K: usize = 5;
+
+    fn any_len(max: usize) -> usize {
+        let n: usize = kani::any();
+        kani::assume(n <= max);
+        n
+    }
+
+    #[kani::proof]
+    #[kani::unwind(8)]
+    fn row_interior_reads_in_bounds() {
+        let (w, k) = (any_len(MAX_W), any_len(MAX_K));
+        let src = vec![0.0; w];
+        let kernel = vec![0.0; k];
+        let mut out = vec![0.0; w];
+        convolve_row_interior(&src, &kernel, &mut out);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(8)]
+    fn row_interior3_reads_in_bounds() {
+        let (w, k) = (any_len(MAX_W), any_len(MAX_K));
+        let (a, b, c) = (vec![0.0; w], vec![0.0; w], vec![0.0; w]);
+        let kernel = vec![0.0; k];
+        let (mut o1, mut o2, mut o3) = (vec![0.0; w], vec![0.0; w], vec![0.0; w]);
+        convolve_row_interior3([&a, &b, &c], &kernel, [&mut o1, &mut o2, &mut o3]);
+    }
+
+    /// Every row the blur sends to the interior path, for any grid, kernel
+    /// and row index, including rows past the grid.
+    #[kani::proof]
+    #[kani::unwind(8)]
+    fn col_interior_reads_in_bounds() {
+        let (w, h, k) = (any_len(MAX_W), any_len(MAX_H), any_len(MAX_K));
+        let row: usize = kani::any();
+        let temp = vec![0.0; w * h];
+        let kernel = vec![0.0; k];
+        kani::assume(is_interior_row(row, k / 2, w, temp.len()));
+        let mut out = vec![0.0; w];
+        convolve_col_interior(&temp, w, row, &kernel, &mut out);
+    }
+
+    #[kani::proof]
+    #[kani::unwind(8)]
+    fn col_interior3_reads_in_bounds() {
+        let (w, h, k) = (any_len(MAX_W), any_len(MAX_H), any_len(MAX_K));
+        let row: usize = kani::any();
+        let n = w * h;
+        let (a, b, c) = (vec![0.0; n], vec![0.0; n], vec![0.0; n]);
+        let kernel = vec![0.0; k];
+        kani::assume(is_interior_row(row, k / 2, w, n));
+        let (mut o1, mut o2, mut o3) = (vec![0.0; w], vec![0.0; w], vec![0.0; w]);
+        convolve_col_interior3([&a, &b, &c], w, row, &kernel, [&mut o1, &mut o2, &mut o3]);
+    }
+
+    /// `is_interior_row` never overflows, for any arguments at all.
+    #[kani::proof]
+    fn interior_row_test_never_overflows() {
+        let _ = is_interior_row(kani::any(), kani::any(), kani::any(), kani::any());
     }
 }
