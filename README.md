@@ -10,27 +10,27 @@
 
 **$k$-atic alignment analysis of fluorescence microscopy.**
 
-Named after [N. David Mermin](https://en.wikipedia.org/wiki/N._David_Mermin), whose 1979 *Reviews of Modern Physics* paper "The topological theory of defects in ordered media" provides the mathematical framework this tool implements on experimental microscopy data.
+Named after [N. David Mermin](https://en.wikipedia.org/wiki/N._David_Mermin), whose 1979 *Reviews of Modern Physics* paper "The topological theory of defects in ordered media" is the mathematical framework this tool implements on experimental microscopy data.
 
 mermin takes multi-channel fluorescence microscopy images (TIFF, OME-TIFF, OME-Zarr, and other formats [bioio](https://github.com/bioio-devs/bioio) supports) and analyses cell alignment: per-cell shape descriptors, an orientation field with topological defect detection, an orientational correlation function, and Frank energy and Landau-de Gennes parameter estimates. The nuclear and fibre channel roles are resolved from file metadata, or supplied explicitly.
 
 ## Features
 
-- **Minkowski tensor shape analysis**: $W_0$ (area), $W_1$ (perimeter), $W_1^{1,1}$ (elongation tensor), $W_1^{s,0}$ ($k$-atic shape modes for $k = 1, 2, 4, 6$)
-- **Fourier boundary decomposition**: secondary shape descriptor for comparison with Minkowski tensors
-- **Multiscale structure tensor**: orientation $\theta(\mathbf{x})$ and coherence $C(\mathbf{x})$ fields at logarithmically spaced scales (subcellular to tissue-level)
-- **$k$-atic order parameter fields**: $\psi_k(\mathbf{x}, \sigma) = C \cdot e^{ik\theta}$ for arbitrary $k$
-- **Nuclear ellipse fitting**: aspect ratio and orientation from DAPI masks via moments of inertia
-- **Topological defect detection**: half-integer and integer charge defects via [cartan](https://crates.io/crates/cartan-geo) SO(3) holonomy. Poincar&eacute;--Hopf validation is implemented in `mermin-topo` and exposed to Python, but `analyze()` does not call it yet. Measured against phantom ground truth, detected count and total charge do not correspond to the field's topological content; Analysis Pipeline documents the discrepancy.
-- **Persistent homology**: boundary matrix reduction on Delaunay filtration by ascending alignment magnitude, implemented in `mermin-topo` and exposed to Python; `analyze()` does not call it yet, so `AnalysisResult.persistence` is always empty
-- **Orientational correlation functions**: $G_k(r) = \langle \cos k(\theta_i - \theta_j) \rangle$ with exponential fit for correlation length $\xi_k$
-- **Ripley's $K$-function**: spatial clustering analysis for defect point patterns
-- **Spatial block bootstrap**: confidence intervals that respect spatial autocorrelation
-- **Permutation tests**: condition comparison with proper null distribution
-- **Frank elastic energy**: splay $(\nabla \cdot \hat{\mathbf{n}})^2$ and bend $|\hat{\mathbf{n}} \times \nabla \times \hat{\mathbf{n}}|^2$ decomposition from the director field
-- **Landau--de Gennes parameter fitting**: extract $(a, b, c, K)$ from experimental $\mathbf{Q}$-tensor fields
-- **Activity estimation**: $\zeta_{\text{eff}}$ from defect density via mean-field active nematic theory
-- **Volterra-compatible output**: fitted parameters exported as JSON for forward simulation with [volterra](https://crates.io/crates/volterra-nematic)
+- Minkowski tensor shape analysis: $W_0$ (area), $W_1$ (perimeter), $W_1^{1,1}$ (elongation tensor), $W_1^{s,0}$ ($k$-atic shape modes for $k = 1, 2, 4, 6$)
+- Fourier boundary decomposition: secondary shape descriptor for comparison with Minkowski tensors
+- Multiscale structure tensor: orientation $\theta(\mathbf{x})$ and coherence $C(\mathbf{x})$ fields at logarithmically spaced scales (subcellular to tissue-level)
+- $k$-atic order parameter fields: $\psi_k(\mathbf{x}, \sigma) = C \cdot e^{ik\theta}$ for arbitrary $k$
+- Nuclear ellipse fitting: aspect ratio and orientation from DAPI masks via moments of inertia
+- Topological defect detection: half-integer and integer charge defects via [cartan](https://crates.io/crates/cartan-geo) SO(3) holonomy. Poincaré–Hopf validation is implemented in `mermin-topo` and exposed to Python, but `analyze()` does not call it yet. Measured against phantom ground truth, detected count and total charge do not correspond to the field's topological content; Analysis Pipeline documents the discrepancy.
+- Persistent homology: boundary matrix reduction on Delaunay filtration by ascending alignment magnitude, implemented in `mermin-topo` and exposed to Python; `analyze()` does not call it yet, and `AnalysisResult.persistence` is always empty
+- Orientational correlation functions: $G_k(r) = \langle \cos k(\theta_i - \theta_j) \rangle$ with exponential fit for correlation length $\xi_k$
+- Ripley's $K$-function: spatial clustering analysis for defect point patterns
+- Spatial block bootstrap: confidence intervals that respect spatial autocorrelation
+- Permutation tests: condition comparison with proper null distribution
+- Frank elastic energy: splay $(\nabla \cdot \hat{\mathbf{n}})^2$ and bend $|\hat{\mathbf{n}} \times \nabla \times \hat{\mathbf{n}}|^2$ decomposition from the director field
+- Landau–de Gennes parameter fitting: extract $(a, b, c, K)$ from experimental $\mathbf{Q}$-tensor fields
+- Activity estimation: $\zeta_{\text{eff}}$ from defect density via mean-field active nematic theory
+- Volterra-compatible output: fitted parameters exported as JSON for forward simulation with [volterra](https://crates.io/crates/volterra-nematic)
 
 ## Install
 
@@ -127,7 +127,7 @@ comparison.report("output/")
 - `pixel_size_um` no longer defaults, in `analyze`, `open_image` and
   `Experiment` alike. Pass it explicitly or rely on the file's own
   calibration; an image with neither raises `mermin.ingest.PixelSizeError`
-  naming the file, rather than assuming a value.
+  that names the file.
 - `io.py`, `load_tiff` and `discover_tiffs` are removed, with no
   compatibility shim. Use `mermin.ingest.open_image`, which resolves roles
   from metadata and reads TIFF, OME-TIFF and OME-Zarr via bioio.
@@ -162,9 +162,9 @@ let defects = detect_defects(&cell_thetas, nx, ny, 2, std::f64::consts::FRAC_PI_
 | **mermin-core** | `CellRecord`, `ImageField`, `BoundaryContour`, `KValue`, error types |
 | **mermin-shape** | Minkowski tensors, Fourier decomposition, shape index, convexity |
 | **mermin-orient** | Multiscale structure tensor, $k$-atic order parameter fields, nuclear ellipse fitting |
-| **mermin-topo** | Defect detection (via [cartan-geo](https://crates.io/crates/cartan-geo) holonomy), Poincar&eacute;--Hopf validation, persistent homology |
+| **mermin-topo** | Defect detection (via [cartan-geo](https://crates.io/crates/cartan-geo) holonomy), Poincaré–Hopf validation, persistent homology |
 | **mermin-stats** | Orientational correlation $G_k(r)$, Ripley's $K$, spatial block bootstrap, permutation tests |
-| **mermin-theory** | Frank energy, Landau--de Gennes fitting, activity estimation, volterra-compatible JSON output |
+| **mermin-theory** | Frank energy, Landau–de Gennes fitting, activity estimation, volterra-compatible JSON output |
 | **mermin-py** | PyO3 bindings exposing all crates to Python |
 
 ## Analysis Pipeline
@@ -172,19 +172,19 @@ let defects = detect_defects(&cell_thetas, nx, ny, 2, std::f64::consts::FRAC_PI_
 ```
 TIFF, OME-TIFF, OME-Zarr (nuclear + fibre channels)
   |
-  +-- 1. Preprocessing ---- percentile contrast normalisation
+  +-- 1. Preprocessing: percentile contrast normalisation
   |
-  +-- 2. Segmentation ----- backend protocol (nuclei), watershed (cell bodies)
+  +-- 2. Segmentation: backend protocol (nuclei), watershed (cell bodies)
   |
-  +-- 3. Shape analysis ---- Minkowski tensors, Fourier modes, morphometrics
+  +-- 3. Shape analysis: Minkowski tensors, Fourier modes, morphometrics
   |
-  +-- 4. Orientation ------- multiscale structure tensor, k-atic fields, nuclear ellipse
+  +-- 4. Orientation: multiscale structure tensor, k-atic fields, nuclear ellipse
   |
-  +-- 5. Topology ---------- defect detection (holonomy)
+  +-- 5. Topology: defect detection (holonomy)
   |
-  +-- 6. Statistics -------- G_k(r), Ripley's K, block bootstrap, permutation tests
+  +-- 6. Statistics: G_k(r), Ripley's K, block bootstrap, permutation tests
   |
-  +-- 7. Theory ------------ Frank energy, Landau-de Gennes fit, activity estimation
+  +-- 7. Theory: Frank energy, Landau-de Gennes fit, activity estimation
   |
   +-- Output: `AnalysisResult` (per-cell polars DataFrame, field arrays, in memory).
       `Experiment.report()` writes a JSON summary of per-image results.
@@ -194,15 +194,14 @@ TIFF, OME-TIFF, OME-Zarr (nuclear + fibre channels)
 theory measurements. `detect_defects` reports the windings it finds over the
 discretised director field, and this does not recover the field's
 topological content. On the `radial_defect` phantom, whose construction
-carries one defect of charge +1, it returns 95 detections summing to a total
+contains one defect of charge +1, it returns 95 detections summing to a total
 charge of +4.5. Merging nearby detections at radii from 3 to 15 pixels does
 not recover the truth either: at every radius tried, the two detections
-nearest the true core sum to a net charge of 0.0. The detector does not
-crash, and each detection's own charge is individually quantised to a
+nearest the true core sum to a net charge of 0.0. The detector runs to completion, and each detection's own charge is individually quantised to a
 multiple of $1/k$ (a half-integer for $k=2$), an invariant checked separately; the
-detection count and the summed charge across detections are not physical
-quantities. Neighbour-graph construction (`build_neighbor_graph`),
-Poincar&eacute;--Hopf validation and persistent homology are implemented but not
+detection count and the summed charge across detections have no physical
+meaning. Neighbour-graph construction (`build_neighbor_graph`),
+Poincaré–Hopf validation and persistent homology are implemented but not
 yet called from `analyze()`; `AnalysisResult.persistence` is always empty.
 Of stage 6, `analyze()` calls only `orientational_correlation`: Ripley's $K$,
 block bootstrap and permutation tests are implemented in `mermin-stats` and
@@ -210,11 +209,11 @@ exposed to Python, but `analyze()` does not call them yet. Of stage 7,
 `analyze()` calls only `frank_energy` and `estimate_ldg_params`: activity
 estimation is implemented in `mermin-theory` and exposed to Python, but
 `analyze()` does not call it yet. Plotting and HTML report generation
-(`mermin.viz`) are not yet implemented.
+(`mermin.viz`) remain to be implemented.
 
 ## Three Independent $k$-atic Measurements
 
-mermin's Rust crates compute three independent orientational measurements per cell, each with distinct physical meaning. In 0.5.0, `analyze()` does not yet assemble any of the three into its per-cell `cells` table: `result.fields["theta"]` and `result.fields["coherence"]` hold the underlying orientation field, and `result.correlations` holds the population-level $G_k(r)$, from which a caller can derive them directly.
+mermin's Rust crates compute three independent orientational measurements per cell, each with a distinct physical meaning. In 0.5.0, `analyze()` does not yet assemble any of the three into its per-cell `cells` table: `result.fields["theta"]` and `result.fields["coherence"]` contain the underlying orientation field, and `result.correlations` contains the population-level $G_k(r)$, from which a caller can derive them directly.
 
 | Measurement | Source | What it captures |
 |-------------|--------|-----------------|
@@ -228,7 +227,7 @@ Shape $k$-atic modes are computed per cell in `mermin-shape`. Internal and colle
 
 ## Performance
 
-All numerics run in Rust with rayon parallelization. Benchmarked against scikit-image, scipy, shapely, and numpy on a 16-thread AMD Ryzen CPU:
+All numerics run in Rust with rayon parallelisation. Benchmarked against scikit-image, scipy, shapely, and numpy on a 16-thread AMD Ryzen CPU:
 
 | Operation | mermin | Reference | Speedup |
 |-----------|--------|-----------|---------|
@@ -239,15 +238,15 @@ All numerics run in Rust with rayon parallelization. Benchmarked against scikit-
 | Orientational correlation G_k(r) (1000 cells) | 4.8 ms | numpy 426 ms | **88x faster** |
 | Shape analysis (500 cells, full descriptors) | 51 ms | shapely (area+perim only) 13 ms | 4x slower, but computes 10x more per cell |
 
-The structure tensor pipeline (Scharr gradient, fused triple Gaussian blur, eigendecomposition) is parallelized end-to-end via rayon with `unsafe` interior-pixel fast paths. Shape analysis computes Minkowski tensors, Fourier spectrum, convexity, and k-atic modes for every cell in a single pass.
+The structure tensor pipeline (Scharr gradient, fused triple Gaussian blur, eigendecomposition) is parallelised end-to-end via rayon with `unsafe` interior-pixel fast paths. Shape analysis computes Minkowski tensors, Fourier spectrum, convexity, and k-atic modes for every cell in a single pass.
 
 Precision: polygon area and perimeter match shapely to machine precision (rel err = 0). Frank energy splay/bend agreement with numpy at rel err < 1e-14.
 
 ## Dependencies
 
 mermin builds on the [cartan](https://crates.io/crates/cartan) ecosystem for differential geometry:
-- **cartan-geo**: holonomy-based topological defect detection
-- **cartan-optim**: Riemannian trust region for Landau-de Gennes fitting
+- cartan-geo: holonomy-based topological defect detection
+- cartan-optim: Riemannian trust region for Landau-de Gennes fitting
 
 Python dependencies: numpy, polars, scikit-image, scipy, tifffile, and [bioio](https://github.com/bioio-devs/bioio) (with the `bioio-ome-tiff`, `bioio-ome-zarr` and `bioio-tifffile` plugins) for file I/O. Cellpose 4 is an optional extra, `mermin[cellpose]`.
 
