@@ -7,7 +7,7 @@ use rayon::prelude::*;
 /// than Sobel for orientation analysis).
 ///
 /// Returns (grad_x, grad_y) as separate ImageFields.
-/// Parallelized with rayon over rows.
+/// Parallelised with rayon over rows.
 pub fn scharr_gradient(field: &ImageField) -> (ImageField, ImageField) {
     let (w, h) = (field.width, field.height);
     let mut gx_data = vec![0.0_f64; w * h];

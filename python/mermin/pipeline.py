@@ -55,8 +55,8 @@ class AnalysisResult:
         parts = [f"mermin analysis: {n} cells, {n_def} defects"]
         # `analyze()` does not yet populate `internal_katic_k2` on the
         # per-cell table (see the k-atic measurements section of the
-        # README), so the term is omitted rather than reported as a mean
-        # of zero when the column is absent.
+        # README), so the term is omitted when the column is absent and
+        # never reported as a mean of zero.
         if "internal_katic_k2" in self.cells.columns:
             mean_psi2 = self.cells["internal_katic_k2"].mean()
             parts.append(f"mean |psi_2| = {mean_psi2:.3f}")
@@ -130,7 +130,7 @@ def analyze(
     # Nuclear ellipses
     nuclear_ellipses = _native.fit_nuclear_ellipses(nuclear_mask)
 
-    # Build neighbor graph
+    # Build neighbour graph
     labels = sorted(contours.keys())
     centroids_px = []
     for label in labels:

@@ -8,7 +8,7 @@ use mermin_shape::{
 use numpy::{PyArray1, PyReadonlyArray2};
 use pyo3::prelude::*;
 
-/// Analyze a single cell boundary contour.
+/// Analyse a single cell boundary contour.
 /// `contour_xy`: Nx2 numpy array of boundary points (x, y) in physical units.
 ///
 /// Returns a dict with all shape measurements.
@@ -45,7 +45,7 @@ pub fn analyze_shape(py: Python<'_>, contour_xy: PyReadonlyArray2<'_, f64>) -> P
     Ok(dict.into())
 }
 
-/// Batch analyze multiple cell boundary contours.
+/// Batch analyse multiple cell boundary contours.
 /// `contours`: list of Nx2 numpy arrays.
 ///
 /// Returns list of dicts.

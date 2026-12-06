@@ -1,4 +1,4 @@
-"""Visualization: orientation overlays, defect maps, report generation.
+"""Visualisation: orientation overlays, defect maps, report generation.
 
 Placeholder module. Full implementation deferred until core pipeline works end-to-end.
 """

@@ -40,7 +40,7 @@ pub fn build_volterra_params(
     }
 }
 
-/// Serialize parameters to JSON string.
+/// Serialise parameters to JSON string.
 pub fn to_json(params: &VolterraParams) -> String {
     serde_json::to_string_pretty(params).unwrap_or_default()
 }

@@ -32,7 +32,7 @@ pub struct CellRecord {
     /// Per-cell mean internal alignment |psi_k| for k = [1, 2, 4, 6],
     /// at the optimal scale sigma*.
     pub internal_katic: [Real; 4],
-    /// Optimal structure tensor scale sigma* (pixels) where |psi_2| is maximized.
+    /// Optimal structure tensor scale sigma* (pixels) where |psi_2| is maximised.
     pub optimal_scale: Real,
     /// Nuclear aspect ratio (major_axis / minor_axis from DAPI).
     pub nuclear_aspect_ratio: Real,
@@ -40,13 +40,13 @@ pub struct CellRecord {
     pub nuclear_angle: Real,
 
     // -- Topology (mermin-topo) --
-    /// Number of Delaunay neighbors.
+    /// Number of Delaunay neighbours.
     pub n_neighbors: usize,
 }
 
 impl CellRecord {
     /// Create a partially filled CellRecord with only label and centroid.
-    /// All other fields initialized to zero/default.
+    /// All other fields initialised to zero/default.
     pub fn new(label: i32, centroid: [Real; 2]) -> Self {
         Self {
             label,

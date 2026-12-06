@@ -44,7 +44,7 @@ pub fn ripley_k(points: &[Point2], bbox: [Real; 4], r_values: &[Real]) -> Ripley
         }
     }
 
-    // Normalize: K(r) = A / n^2 * count
+    // Normalise: K(r) = A / n^2 * count
     for kv in &mut k_values {
         *kv *= area / (nf * nf);
     }
@@ -62,7 +62,7 @@ pub fn ripley_k(points: &[Point2], bbox: [Real; 4], r_values: &[Real]) -> Ripley
     }
 }
 
-/// Isotropic edge correction: 1 / (fraction of circle of radius r centered at p
+/// Isotropic edge correction: 1 / (fraction of circle of radius r centreed at p
 /// that falls within the bounding box). Approximated by the proportion of
 /// the circle in each quadrant.
 fn edge_correction(p: Point2, r: Real, bbox: &[Real; 4]) -> Real {

@@ -21,7 +21,7 @@ pub fn multiscale_structure_tensor(image: &ImageField, sigmas: &[Real]) -> Multi
     MultiscaleResult { scales }
 }
 
-/// For each pixel, find the scale sigma* that maximizes coherence.
+/// For each pixel, find the scale sigma* that maximises coherence.
 /// Returns (optimal_sigma, max_coherence) fields.
 pub fn optimal_scale_map(result: &MultiscaleResult) -> (ImageField, ImageField) {
     let (w, h) = if let Some((_, st)) = result.scales.first() {

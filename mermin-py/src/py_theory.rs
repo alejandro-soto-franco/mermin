@@ -90,7 +90,7 @@ pub fn frank_energy_delaunay_py(
 ///   `n_defects`: number of detected defects.
 ///   `image_area_um2`: total image area in um^2.
 ///
-/// Returns dict with all volterra parameters, plus a "json" key with the serialized form.
+/// Returns dict with all volterra parameters, plus a "json" key with the serialised form.
 #[pyfunction(name = "build_volterra_params")]
 #[pyo3(signature = (a, b, c, k_elastic, splay, bend, n_defects, image_area_um2))]
 pub fn build_volterra_params_py(

@@ -10,7 +10,7 @@ pub struct LdGParams {
     pub a: Real,
     /// Landau coefficient b (cubic term, 3D only; 0 for 2D).
     pub b: Real,
-    /// Landau coefficient c (quartic stabilization, > 0).
+    /// Landau coefficient c (quartic stabilisation, > 0).
     pub c: Real,
     /// Frank elastic constant K (one-constant approximation).
     pub k_elastic: Real,
@@ -54,7 +54,7 @@ pub fn estimate_ldg_params(
     let _mean_s: Real = s_values.iter().sum::<Real>() / n;
     let mean_s2: Real = s_values.iter().map(|&s| s * s).sum::<Real>() / n;
 
-    // For equilibrium 2D: S_eq^2 = -a/(2c) and we set c = 1 (normalization freedom)
+    // For equilibrium 2D: S_eq^2 = -a/(2c) and we set c = 1 (normalisation freedom)
     // Then a = -2 * S_eq^2
     let c = 1.0;
     let a = -2.0 * mean_s2;

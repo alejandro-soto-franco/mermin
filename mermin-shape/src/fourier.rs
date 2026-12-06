@@ -36,7 +36,7 @@ pub fn fourier_mode(contour: &BoundaryContour, k: u32) -> (Real, Real) {
     (amplitude, phase)
 }
 
-/// Compute normalized Fourier amplitudes |a_k| / |a_0| for k = [1, 2, 3, 4, 6].
+/// Compute normalised Fourier amplitudes |a_k| / |a_0| for k = [1, 2, 3, 4, 6].
 /// a_0 is the mean radius.
 pub fn fourier_spectrum(contour: &BoundaryContour) -> [Real; 5] {
     let (a0, _) = fourier_mode(contour, 0);

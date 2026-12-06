@@ -24,7 +24,7 @@ pub struct StructureTensorResult {
 ///
 /// The gradient is computed via Scharr, then the outer product components
 /// (Ix*Ix, Ix*Iy, Iy*Iy) are Gaussian-smoothed at scale sigma.
-/// All passes are parallelized with rayon.
+/// All passes are parallelised with rayon.
 pub fn structure_tensor(image: &ImageField, sigma: Real) -> StructureTensorResult {
     let (gx, gy) = scharr_gradient(image);
     let (w, h) = (image.width, image.height);
@@ -35,7 +35,7 @@ pub fn structure_tensor(image: &ImageField, sigma: Real) -> StructureTensorResul
     let mut jxy_data = vec![0.0_f64; n];
     let mut jyy_data = vec![0.0_f64; n];
 
-    // Parallelize the outer product computation
+    // Parallelise the outer product computation
     jxx_data
         .par_iter_mut()
         .zip(jxy_data.par_iter_mut())

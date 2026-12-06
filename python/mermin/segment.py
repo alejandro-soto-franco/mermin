@@ -78,7 +78,7 @@ def segment_cell_bodies(
     distance transform of the thresholded vimentin channel.
 
     Args:
-        vimentin: 2D array, normalized vimentin channel.
+        vimentin: 2D array, normalised vimentin channel.
         nuclear_mask: 2D integer array from segment_nuclei.
 
     Returns:
@@ -134,14 +134,14 @@ def extract_contours(cell_mask: np.ndarray, pixel_size: float = 1.0):
 
 
 def build_neighbor_graph(centroids: np.ndarray):
-    """Build Delaunay triangulation neighbor graph from cell centroids.
+    """Build Delaunay triangulation neighbour graph from cell centroids.
 
     Args:
         centroids: Nx2 array of (x, y) centroid positions.
 
     Returns:
         (triangulation, adjacency) where adjacency is a dict mapping
-        cell_index -> set of neighbor indices.
+        cell_index -> set of neighbour indices.
     """
     from scipy.spatial import Delaunay
 

@@ -20,7 +20,7 @@ from mermin.errors import BackendUnavailableError, SegmentationError
 
 # Bumped whenever the threshold algorithm changes in a way that moves a mask.
 # It is part of the backend version, so it takes part in the cache key and an
-# algorithm change invalidates stored masks rather than silently reusing them.
+# algorithm change invalidates stored masks and they are never silently reused.
 THRESHOLD_ALGORITHM_VERSION = "1"
 
 
@@ -51,13 +51,12 @@ def _check_plane(plane: np.ndarray) -> np.ndarray:
 
 
 def _remove_small_objects(foreground: np.ndarray, min_size: int) -> np.ndarray:
-    """Drop connected components holding fewer than `min_size` pixels.
+    """Drop connected components with fewer than `min_size` pixels.
 
-    Written out rather than taken from `skimage.morphology`, whose
-    `remove_small_objects` moved this boundary in 0.26: `min_size` is rewritten
+    Written out here because `skimage.morphology.remove_small_objects` moved this boundary in 0.26: `min_size` is rewritten
     to `max_size` and compared with `<=`, so a component of exactly `min_size`
     pixels is kept on 0.25 and dropped on 0.26, and `max_size` does not exist
-    before 0.26 at all. This backend's masks carry goldens, so they cannot move
+    before 0.26 at all. This backend's masks have goldens, so they cannot move
     when a dependency is upgraded.
     """
     labelled, _count = ndimage.label(foreground)
@@ -127,9 +126,8 @@ MIN_CELLPOSE_MAJOR = 4
 def cellpose_version() -> str | None:
     """The installed cellpose version, or None when it is absent.
 
-    Answered from distribution metadata rather than by importing cellpose,
-    which would pull torch and cost seconds on a call that only selects a
-    backend.
+    Answered from distribution metadata. Importing cellpose would pull in torch
+    and cost seconds on a call that only selects a backend.
     """
     if importlib.util.find_spec("cellpose") is None:
         return None

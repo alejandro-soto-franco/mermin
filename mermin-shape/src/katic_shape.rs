@@ -8,7 +8,7 @@ use mermin_core::{BoundaryContour, Real};
 ///   q_k = sum_edges |e_i| * exp(i * k * phi_i)
 /// where phi_i is the angle of the outward normal of edge i.
 ///
-/// Returns the normalized amplitude |q_k| / W_1 in [0, 1].
+/// Returns the normalised amplitude |q_k| / W_1 in [0, 1].
 /// Value of 1 means perfect k-fold symmetry, 0 means isotropic.
 pub fn katic_shape_amplitude(contour: &BoundaryContour, k: u32) -> Real {
     let pts = &contour.points;

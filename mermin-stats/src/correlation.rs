@@ -5,9 +5,9 @@ use mermin_core::{Point2, Real};
 /// Result of computing the orientational correlation function G_k(r).
 #[derive(Debug, Clone)]
 pub struct CorrelationResult {
-    /// Bin centers (distances in physical units).
+    /// Bin centres (distances in physical units).
     pub r_bins: Vec<Real>,
-    /// G_k(r) values at each bin center.
+    /// G_k(r) values at each bin centre.
     pub g_values: Vec<Real>,
     /// Number of pairs contributing to each bin.
     pub counts: Vec<usize>,

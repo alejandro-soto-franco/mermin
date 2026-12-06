@@ -56,7 +56,7 @@ def _entry_path(cache_dir: str | Path, key: str) -> Path:
 def load_mask(cache_dir: str | Path, key: str) -> np.ndarray | None:
     """The stored mask, or None when there is no usable entry.
 
-    An unreadable entry is a miss rather than an exception: a corrupt cache
+    An unreadable entry is a miss and raises no exception: a corrupt cache
     must not break an analysis whose inputs are fine.
     """
     path = _entry_path(cache_dir, key)

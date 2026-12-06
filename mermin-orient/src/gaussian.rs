@@ -129,7 +129,7 @@ fn convolve_col_interior3(
 }
 
 /// Apply separable Gaussian blur to an ImageField.
-/// Parallelized with rayon. Uses zero-padding at boundaries.
+/// Parallelised with rayon. Uses zero-padding at boundaries.
 pub fn gaussian_blur(field: &ImageField, sigma: Real) -> ImageField {
     if sigma < 0.5 {
         return field.clone();
@@ -139,7 +139,7 @@ pub fn gaussian_blur(field: &ImageField, sigma: Real) -> ImageField {
     let radius = kernel.len() / 2;
     let (w, h) = (field.width, field.height);
 
-    // Horizontal pass: each row is independent, parallelize over rows
+    // Horizontal pass: each row is independent, parallelise over rows
     let mut temp_data = vec![0.0_f64; w * h];
     temp_data
         .par_chunks_mut(w)
@@ -174,7 +174,7 @@ pub fn gaussian_blur(field: &ImageField, sigma: Real) -> ImageField {
             }
         });
 
-    // Vertical pass: parallelize over columns
+    // Vertical pass: parallelise over columns
     // For cache efficiency, process in column strips
     let mut out_data = vec![0.0_f64; w * h];
     out_data

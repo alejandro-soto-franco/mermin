@@ -1,27 +1,27 @@
 # mermin-orient
 
-Multiscale structure tensor, k-atic order parameter fields, and nuclear ellipse fitting. Part of the [mermin](https://crates.io/crates/mermin) library.
+Multiscale structure tensor, k-atic order parameter fields and nuclear ellipse fitting. Part of the [mermin](https://crates.io/crates/mermin) library.
 
 ## Features
 
-- **Separable Gaussian blur**: zero-padded, truncated at 4 sigma
-- **Scharr gradient operator**: better rotational symmetry than Sobel for orientation analysis
-- **Structure tensor**: J_sigma(x) = G_sigma * (grad I tensor grad I) with eigendecomposition for local orientation theta(x) and coherence C(x)
-- **Multiscale analysis**: structure tensor at logarithmically spaced scales (default: sigma = 1, 2, 4, 8, 16, 32 pixels), with optimal scale map
-- **k-atic order parameter field**: psi_k(x, sigma) = C(x, sigma) * exp(ik * theta(x, sigma)) for arbitrary k, with per-region mean order computation
-- **Nuclear ellipse fitting**: second central moments of DAPI nuclear masks give aspect ratio, orientation, and semi-axes without any model fitting
+- Separable Gaussian blur: zero-padded, truncated at 4 sigma
+- Scharr gradient operator: more rotational symmetry than Sobel, which suits orientation analysis
+- Structure tensor: J_sigma(x) = G_sigma * (grad I tensor grad I) with eigendecomposition for local orientation theta(x) and coherence C(x)
+- Multiscale analysis: structure tensor at logarithmically spaced scales (default: sigma = 1, 2, 4, 8, 16, 32 pixels), and an optimal scale map
+- k-atic order parameter field: psi_k(x, sigma) = C(x, sigma) * exp(ik * theta(x, sigma)) for arbitrary k, with per-region mean order computation
+- Nuclear ellipse fitting: second central moments of DAPI nuclear masks give aspect ratio, orientation and semi-axes with no model fitting
 
-## Three Scales of Alignment
+## Scales of alignment
 
-The multiscale structure tensor captures orientation at three physically distinct scales:
+The multiscale structure tensor measures orientation at three physically distinct scales:
 
-| Scale | sigma (pixels) | What it captures |
+| Scale | sigma (pixels) | Measures |
 |-------|---------------|-----------------|
-| Subcellular | 1-3 | Individual vimentin fiber bundles |
+| Subcellular | 1-3 | Individual vimentin fibre bundles |
 | Cellular | 8-16 | Whole-cell cytoskeletal alignment |
 | Tissue | 32+ | Collective orientational order |
 
-ROCK inhibition may destroy cellular-scale alignment while preserving subcellular fiber structure. The scale-space analysis reveals this.
+ROCK inhibition can remove cellular-scale alignment and leave subcellular fibre structure in place. Scale-space analysis separates the two.
 
 ## Usage
 

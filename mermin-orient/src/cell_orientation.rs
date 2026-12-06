@@ -191,7 +191,7 @@ mod tests {
 
     #[test]
     fn circular_nucleus() {
-        // Circle of radius 10 centered at (50, 50)
+        // Circle of radius 10 centreed at (50, 50)
         let mut pixels = Vec::new();
         for r in 40..61 {
             for c in 40..61 {

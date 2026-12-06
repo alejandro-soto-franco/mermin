@@ -82,7 +82,7 @@ pub fn compute_multiscale_structure_tensor(
     Ok(dict.into())
 }
 
-/// Fit nuclear ellipses from a labeled mask.
+/// Fit nuclear ellipses from a labelled mask.
 /// `nuclear_mask`: 2D array where each pixel is a cell label (0 = background).
 /// Returns list of dicts with aspect_ratio, angle, centroid_row, centroid_col.
 #[pyfunction]

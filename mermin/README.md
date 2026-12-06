@@ -1,12 +1,12 @@
 # mermin
 
-Facade crate re-exporting all [mermin](https://github.com/alejandro-soto-franco/mermin) subcrates for k-atic alignment analysis of fluorescence microscopy.
+Facade crate that re-exports the [mermin](https://github.com/alejandro-soto-franco/mermin) subcrates for k-atic alignment analysis of fluorescence microscopy.
 
-## Sub-crates
+## Subcrates
 
-| Crate | Purpose |
-|-------|---------|
-| [`mermin-core`](https://crates.io/crates/mermin-core) | Core types, traits, and error handling |
+| Crate | Description |
+|-------|-------------|
+| [`mermin-core`](https://crates.io/crates/mermin-core) | Core types, traits and error handling |
 | [`mermin-shape`](https://crates.io/crates/mermin-shape) | Minkowski tensors and cell shape descriptors |
 | [`mermin-orient`](https://crates.io/crates/mermin-orient) | Multiscale structure tensor and order parameter fields |
 | [`mermin-topo`](https://crates.io/crates/mermin-topo) | Topological defect detection and persistent homology |

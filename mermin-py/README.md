@@ -1,16 +1,16 @@
 # mermin-py
 
-[PyO3](https://pyo3.rs/) bindings exposing all mermin analysis crates to Python. Built with [maturin](https://www.maturin.rs/).
+[PyO3](https://pyo3.rs/) bindings for the mermin analysis crates, built with [maturin](https://www.maturin.rs/).
 
-## Exposed Functions
+## Functions
 
-| Python function | Rust source | Purpose |
-|----------------|-------------|---------|
+| Python function | Rust source | Description |
+|----------------|-------------|-------------|
 | `analyze_shape(contour)` | mermin-shape | Minkowski tensors, Fourier spectrum, morphometrics for one cell |
 | `analyze_shapes_batch(contours)` | mermin-shape | Batch shape analysis for all cells |
 | `compute_structure_tensor(image, sigma)` | mermin-orient | Single-scale structure tensor (theta + coherence fields) |
 | `compute_multiscale_structure_tensor(image, sigmas)` | mermin-orient | Multi-scale with optimal scale map |
-| `fit_nuclear_ellipses(mask)` | mermin-orient | Nuclear aspect ratio and orientation from labeled DAPI mask |
+| `fit_nuclear_ellipses(mask)` | mermin-orient | Nuclear aspect ratio and orientation from labelled DAPI mask |
 | `detect_defects(thetas, nx, ny, k, threshold)` | mermin-topo | Topological defect detection via holonomy |
 | `validate_poincare_hopf(defects, chi, tol)` | mermin-topo | Charge sum validation |
 | `compute_persistence(vertices, edges, triangles)` | mermin-topo | Persistent homology of simplicial filtration |

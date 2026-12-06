@@ -9,7 +9,7 @@ pub fn minkowski_w0(contour: &BoundaryContour) -> Real {
     contour.area()
 }
 
-/// W_1 = perimeter / (2*pi) is the standard normalization,
+/// W_1 = perimeter / (2*pi) is the standard normalisation,
 /// but we return raw perimeter for direct physical interpretation.
 pub fn minkowski_w1(contour: &BoundaryContour) -> Real {
     contour.perimeter()

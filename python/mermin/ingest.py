@@ -18,11 +18,11 @@ lessons it earned carry over unchanged:
 - `bioio-tifffile`'s own `physical_pixel_sizes` cannot be trusted for TIFFs.
   Its reader maps an unset `ResolutionUnit` to a microns scalar of 1 by
   convention, so an uncalibrated file with the default 1/1 resolution tag
-  reads back as "1.0 micron per pixel" rather than "no calibration". Reading
+  reads back as "1.0 micron per pixel" and not "no calibration". Reading
   the TIFF resolution tags directly, and only trusting an explicit micron
   unit string, avoids that.
 - `tifffile` round-trips a single ImageJ `Labels` entry as a bare string
-  rather than a list. Iterating that directly walks it character by
+  and not a list. Iterating that directly walks it character by
   character and silently finds nothing.
 """
 from __future__ import annotations
@@ -91,7 +91,7 @@ class LoadedImage:
 def _imagej_labels(path: Path) -> list[str]:
     """ImageJ `Labels` as a list, however tifffile round-tripped them.
 
-    A single label comes back as a bare string rather than a list, and
+    A single label comes back as a bare string and not a list, and
     iterating that directly walks it character by character.
     """
     try:
@@ -286,10 +286,10 @@ def _emission_nm(path: Path, n_channels: int) -> list[float | None]:
     coincides with channel order only when the file carries a single Z and a
     single timepoint, which is what a MetaMorph channel stack is. When the
     label count does not match the channel count, the emission cannot be
-    trusted to line up with channel index, so it is dropped rather than
-    misaligned, and role resolution falls through to name matching or the
-    position fallback instead; a `UserWarning` names both counts so the drop
-    is visible rather than silent.
+    trusted to line up with channel index, so it is dropped and never
+    misaligned. Role resolution then falls through to name matching or the
+    position fallback, and a `UserWarning` names both counts so the drop
+    is visible.
     """
     if path.suffix.lower() not in _TIFF_SUFFIXES:
         return [None] * n_channels
@@ -330,9 +330,9 @@ def _select_plane(
     `"single"` takes the plane at `z`/`t` directly. `"max"`/`"mean"` read the
     whole Z stack for the channel at `t` and reduce over Z, before any
     normalisation, so the percentile stretch in `_normalise` sees the
-    projected plane rather than one slice of it. When the file has no Z axis,
+    projected plane and not one slice of it. When the file has no Z axis,
     or Z has extent 1, a reduction over one plane is that plane, so all three
-    modes return the single plane rather than raising: `idr0047` (Z=25) and
+    modes return the single plane and do not raise: `idr0047` (Z=25) and
     `idr0062` (Z=236) make this a real branch, not a hypothetical one, but a
     `CYX` file with no Z axis at all must still work under `projection="max"`
     without the caller special-casing it.
@@ -369,8 +369,7 @@ def open_image(
     `pixel_size_um` has no default: it is the explicit argument if given,
     then metadata read from the file, then a `PixelSizeError` naming the
     file. A wrong length scale propagates silently into every length-derived
-    quantity downstream, so an absent calibration stops the run rather than
-    guessing one.
+    quantity downstream, so an absent calibration stops the run and no value is guessed.
     """
     if projection not in _SUPPORTED_PROJECTIONS:
         raise ValueError(

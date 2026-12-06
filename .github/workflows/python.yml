@@ -176,7 +176,7 @@ jobs:
     # A sibling of python-tests, not a dependent of it: this job's own cost
     # (a ~1.2 GB checkpoint on a cache miss, then real model inference) must
     # not sit on the matrix's critical path, so it starts as soon as
-    # rust-check clears rather than waiting on python-tests to finish.
+    # rust-check clears and does not wait on python-tests.
     steps:
       - uses: actions/checkout@v4
 
@@ -211,8 +211,8 @@ jobs:
 
       - name: Build and install with the cellpose extra
         # `-E cellpose` installs cellpose through mermin's own declared
-        # optional-dependency extra (cellpose>=4.0,<5), rather than naming
-        # cellpose here directly, so an extra that stops resolving, or whose
+        # optional-dependency extra (cellpose>=4.0,<5). Naming
+        # cellpose here directly would hide a failure, so an extra that stops resolving, or whose
         # floor stops being the version the wrapper needs, fails this step.
         run: |
           source .venv/bin/activate
@@ -221,7 +221,7 @@ jobs:
 
       - name: Confirm cellpose actually installed
         # A cellpose that silently failed to install would make the test
-        # below skip rather than run, which would report green while
+        # below skip and report green while
         # testing nothing. Fail here first, with a clear cause, if that ever
         # happens. importlib.metadata, not cellpose.version.version: cellpose
         # itself does not have a version submodule, `cellpose.version` is
@@ -237,15 +237,15 @@ jobs:
       - name: Run the real cellpose backend test
         # Not `-m "not corpus"`: this file carries no corpus mark and is the
         # entire point of this job. Cellpose being importable, its skipif
-        # does not fire and the test genuinely runs `CellposeBackend.segment`
+        # does not fire and the test runs `CellposeBackend.segment`
         # against a synthetic image.
         #
-        # `pipefail` catches a genuine failure or error (nonzero pytest
+        # `pipefail` catches a failure or error (nonzero pytest
         # exit). The `skipped` check below catches the other way this can
         # go green while testing nothing: the test skipping regardless, in
         # which case pytest itself still exits 0. This checks the property
-        # the job actually needs - that the test ran, not that it skipped -
-        # rather than counting passes, which breaks the moment a third test
+        # the job actually needs: that the test ran and did not skip,
+        # and counting passes would break the moment a third test
         # is added to the file and, worse, on pytest's own summary-line
         # padding (`===...=== 2 passed ...===...===` never begins a line
         # with `2 passed`, so an anchored count match here would fail

@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 /// A topological defect detected in the orientation field.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Defect {
-    /// Grid position (row, col) of the plaquette center.
+    /// Grid position (row, col) of the plaquette centre.
     pub position: [Real; 2],
     /// Topological charge: +0.5, -0.5 for nematic; +1, -1 for polar.
     pub charge: Real,
@@ -45,7 +45,7 @@ pub fn detect_defects(
         .into_iter()
         .map(|d| {
             let (py, px) = d.plaquette;
-            // Convert plaquette indices to center coordinates
+            // Convert plaquette indices to centre coordinates
             let cx = px as Real + 0.5;
             let cy = py as Real + 0.5;
 
@@ -80,7 +80,7 @@ mod tests {
 
     #[test]
     fn aster_defect() {
-        // Radial aster pattern centered at (5,5): theta = atan2(y-5, x-5)
+        // Radial aster pattern centreed at (5,5): theta = atan2(y-5, x-5)
         // This should produce a +1 defect (or two +1/2 defects depending on resolution)
         let nx = 11;
         let ny = 11;

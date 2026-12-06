@@ -26,7 +26,7 @@ NUCLEAR_TERMS = ("dapi", "hoechst", "dna", "nucleus", "nuclei")
 # what was conjugated, not what was stained, so it cannot identify a role.
 # One IDR study labels its channels 3-CY5, 5-TMR, 1-DAPI and 7-TRANS: the
 # nuclear channel is identifiable and the fibre channel is not, and that is
-# a case for an explicit mapping rather than a guess.
+# a case for an explicit mapping and no guess.
 FIBRE_TERMS = ("vimentin", "tubulin", "actin", "phalloidin", "lamin")
 
 # DAPI emits around 460 nm. Anything at or below this bound is nuclear.
