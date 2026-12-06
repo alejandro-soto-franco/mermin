@@ -5,8 +5,8 @@ entry, pinned by `corpus/goldens/*.json`.
 `mermin_corpus.generate` (`python -m mermin_corpus.cli goldens`) from a real
 analysis run, committed as the record of what `analyze()` produced on that
 entry at that commit. Editing a golden by hand to make a failing test pass is
-the defect this phase exists to catch: it hides a regression instead of
-reporting one. A genuine, reviewed change in behaviour is recorded by
+the defect this phase exists to catch: it hides a regression and
+reports none. A genuine, reviewed change in behaviour is recorded by
 regenerating the golden from a fresh run, never by hand-editing the file this
 suite reads.
 
@@ -71,16 +71,16 @@ _GOLDENS_DIR = Path(__file__).resolve().parent.parent / "corpus" / "goldens"
 # this list must not need `tomlkit` (or anything else `generate` pulls in) to
 # exist at all; the committed `corpus/goldens/*.json` files are already the
 # source of truth for which entries are golden-able, so nothing is lost by
-# reading the directory instead of the generator's table.
+# reading the directory and not the generator's table.
 ENTRY_IDS = sorted(p.stem for p in _GOLDENS_DIR.glob("*.json"))
 
 
 @pytest.fixture(scope="session")
 def corpus_tooling():
-    """`mermin_corpus.generate`, imported here rather than at module level.
+    """`mermin_corpus.generate`, imported here and not at module level.
 
     Skips with a stated reason if `tomlkit` (a `mermin-corpus` dependency,
-    not a `mermin` one) is not installed, rather than letting collection
+    not a `mermin` one) is not installed, so collection does not
     fail with `ModuleNotFoundError`. See the module docstring.
     """
     try:
@@ -99,7 +99,7 @@ def analysed(corpus_tooling):
     test in the session.
 
     `montano-hvf-2026-04` alone is 1495 cells and 12264 defects; running
-    `analyze()` on it once per test rather than once per session would be
+    `analyze()` on it once per test and not once per session would be
     the slow way to find that out. `test_matches_golden` and
     `test_invariants_hold` both draw from this cache, so each entry is
     analysed at most once per `pytest` invocation regardless of which, or
@@ -146,7 +146,7 @@ def test_matches_golden(entry_id, analysed, corpus_tooling):
     golden.
 
     Every `Difference` whose `kind` is `environment` is reported through
-    `warnings.warn` rather than failing: a recorded dependency version
+    `warnings.warn` and does not fail: a recorded dependency version
     explaining a difference elsewhere is not itself a regression. Every
     other difference fails the test, with the full list of them as the
     assertion message so a developer sees every field path, both values and
@@ -181,7 +181,7 @@ def test_golden_invocation_matches_the_generator_table(entry_id, corpus_tooling)
 
     This test closes that gap by deriving the expected `invocation` from
     `GOLDEN_ENTRIES` independently -- the same four-field shape
-    `generate.build_entry_record` writes, reconstructed here rather than
+    `generate.build_entry_record` writes, reconstructed here and not
     imported from it, since there is no pure function in `generate.py` that
     returns just the invocation without running a full `analyze()` -- and
     comparing it to what the committed golden actually records. Needs
@@ -207,7 +207,7 @@ def test_invariants_hold(entry_id, analysed):
     """Properties that must hold of `analyze()`'s result on this entry
     whatever the golden says. A failure here is a defect in the code, not a
     drift to review against a past run; that is why it is a separate test
-    from `test_matches_golden` rather than folded into it.
+    from `test_matches_golden` and not folded into it.
     """
     _golden, result = analysed(entry_id)
     violations = check_invariants(result)

@@ -94,7 +94,7 @@ def test_uniform_director_recovers_the_known_angle(tmp_path):
     known_angle = result.truth["theta"]
 
     # Both are defined modulo pi; wrap the difference into (-pi/2, pi/2]
-    # before comparing, rather than the raw angles themselves.
+    # before comparing. The raw angles are never compared directly.
     error = (circular_mean - known_angle + np.pi / 2) % np.pi - np.pi / 2
     assert abs(error) < DIRECTOR_TOLERANCE_RAD
 

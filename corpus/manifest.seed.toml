@@ -152,7 +152,7 @@ status = "probed"
 
 # Rung 1. IDR OME-Zarr, characterised for chunk count before selection so no
 # entry costs more than a couple of hundred HTTP requests. Three NGFF format
-# versions (0.1, 0.2, 0.4) rather than three copies of one study. A v0.3
+# versions (0.1, 0.2, 0.4) give three distinct layouts where three copies of one study would give one. A v0.3
 # candidate (idr0077, image 9836842) was tried and rejected: bioio-ome-zarr
 # 2.x cannot parse that spec revision's axes list of bare strings.
 [[entry]]
@@ -168,7 +168,7 @@ retain_raw = true
 kind = "ome-zarr"
 url = "https://uk1s3.embassy.ebi.ac.uk/idr/zarr/v0.1/1884807.zarr"
 level = 0
-notes = "NGFF v0.1, no study-accession segment in this version's path. Level 0 shape [1,3,1,256,256], chunks equal the full plane, 3 chunk keys total (one per channel). Channels are raw wavelength labels (442.0/525.0/615.0 nm), not named reagents, so nuclear/fibre are the shortest and longest wavelength rather than a real fibre stain."
+notes = "NGFF v0.1, no study-accession segment in this version's path. Level 0 shape [1,3,1,256,256], chunks equal the full plane, 3 chunk keys total (one per channel). Channels are raw wavelength labels (442.0/525.0/615.0 nm), not named reagents, so nuclear/fibre are the shortest and longest wavelength and no real fibre stain."
 [entry.expected]
 axes = "CYX"
 shape = [3, 256, 256]
@@ -205,7 +205,7 @@ retain_raw = true
 kind = "ome-zarr"
 url = "https://uk1s3.embassy.ebi.ac.uk/idr/zarr/v0.2/6001240.zarr"
 level = 0
-notes = "NGFF v0.2, no study-accession segment in this version's path either, and no axes list in .zattrs at all (bioio-ome-zarr falls back to its own default TCZYX-family order). Replaces an earlier v0.3 pick (idr0077, image 9836842): that store's .zattrs axes were a plain list of strings (['c','y','x']), which bioio-ome-zarr 2.x cannot parse (it indexes each axis as ax['name'], raising TypeError on a bare string); confirmed by direct reproduction, not worked around, since it is a third-party reader limitation rather than a corpus defect. Level 0 shape [1,2,236,275,271], chunks equal the full XY plane, 472 chunk keys at every level (236 Z-planes x 2 channels), so the fetch cost is identical whichever level is chosen; level 0 kept for full resolution. Channels are LaminB1 and Dapi, both genuine nuclear-envelope/nuclear markers, so both roles below use LaminB1 as nuclear and Dapi as fibre only because a real fibre-analogue stain is absent from this study, exactly as the v0.1 idr0062 image (6001238) considered and rejected during characterisation."
+notes = "NGFF v0.2, no study-accession segment in this version's path either, and no axes list in .zattrs at all (bioio-ome-zarr falls back to its own default TCZYX-family order). Replaces an earlier v0.3 pick (idr0077, image 9836842): that store's .zattrs axes were a plain list of strings (['c','y','x']), which bioio-ome-zarr 2.x cannot parse (it indexes each axis as ax['name'], raising TypeError on a bare string); confirmed by direct reproduction, not worked around, since it is a third-party reader limitation and no corpus defect. Level 0 shape [1,2,236,275,271], chunks equal the full XY plane, 472 chunk keys at every level (236 Z-planes x 2 channels), so the fetch cost is identical whichever level is chosen; level 0 kept for full resolution. Channels are LaminB1 and Dapi, both genuine nuclear-envelope/nuclear markers, so both roles below use LaminB1 as nuclear and Dapi as fibre only because a real fibre-analogue stain is absent from this study, exactly as the v0.1 idr0062 image (6001238) considered and rejected during characterisation."
 [entry.expected]
 axes = "CZYX"
 shape = [2, 236, 275, 271]
@@ -242,7 +242,7 @@ retain_raw = true
 kind = "ome-zarr"
 url = "https://uk1s3.embassy.ebi.ac.uk/idr/zarr/v0.4/idr0047A/4496763.zarr"
 level = 0
-notes = "NGFF v0.4, study-accession segment idr0047A required in the path, unlike v0.1/v0.2 above. Shape [4,25,2048,2048] at level 0; every level's chunks equal the full plane, so key count is 100 (25 Z planes x 4 channels) at every level regardless of choice. Level 0 kept rather than a downsampled level: bioio-ome-zarr's local-store reader opens the OME multiscales dataset's first-listed resolution path unconditionally, which for this store is path \"0\"; mirroring only level 2 to disk left that path absent and the reader raised KeyError('0'), confirmed by direct reproduction. Fetching level 0 costs the same 100 keys as any other level, so this is a corrected candidate choice, not an increase in cost. Channels are 1-DAPI (nuclear, correct), 3-CY5, 5-TMR (single-molecule FISH probes) and 7-TRANS (transmitted light); fibre is set to the CY5 probe channel as the nearest available fluorescent stand-in, not a genuine fibre stain."
+notes = "NGFF v0.4, study-accession segment idr0047A required in the path, unlike v0.1/v0.2 above. Shape [4,25,2048,2048] at level 0; every level's chunks equal the full plane, so key count is 100 (25 Z planes x 4 channels) at every level regardless of choice. Level 0 is kept and no downsampled level is used: bioio-ome-zarr's local-store reader opens the OME multiscales dataset's first-listed resolution path unconditionally, which for this store is path \"0\"; mirroring only level 2 to disk left that path absent and the reader raised KeyError('0'), confirmed by direct reproduction. Fetching level 0 costs the same 100 keys as any other level, so this is a corrected candidate choice, not an increase in cost. Channels are 1-DAPI (nuclear, correct), 3-CY5, 5-TMR (single-molecule FISH probes) and 7-TRANS (transmitted light); fibre is set to the CY5 probe channel as the nearest available fluorescent stand-in, not a genuine fibre stain."
 [entry.expected]
 axes = "CZYX"
 shape = [4, 25, 2048, 2048]
@@ -268,7 +268,7 @@ raw_bytes = 550782131
 status = "probed"
 
 # Rung 2. OME sample-data zoo, one file per vendor directory, chosen for
-# format variety rather than biology.
+# format variety, not biology.
 [[entry]]
 id = "ome-czi-idr0011"
 rung = 2
@@ -281,7 +281,7 @@ retain_raw = true
 [entry.source]
 kind = "http"
 url = "https://downloads.openmicroscopy.org/images/Zeiss-CZI/idr0011/Plate1-Blue-A_TS-Stinger/Plate1-Blue-A-02-Scene-1-P2-E1-01.czi"
-notes = "Fetched successfully (43.6 MB) but probe fails: bioio.exceptions.UnsupportedFileFormatError, no reader plugin claims .czi. bioio-czi is not in corpus/pyproject.toml's dependency list (only bioio-tifffile and bioio-ome-zarr are). Installing a CZI reader plugin is a phase 2 requirement, not a phase 1 corpus-tooling defect; left unread deliberately rather than worked around. Roles below fall back to the index resolver rather than channel_name, since the channel names are unknown without a working reader."
+notes = "Fetched successfully (43.6 MB) but probe fails: bioio.exceptions.UnsupportedFileFormatError, no reader plugin claims .czi. bioio-czi is not in corpus/pyproject.toml's dependency list (only bioio-tifffile and bioio-ome-zarr are). Installing a CZI reader plugin is a phase 2 requirement, not a phase 1 corpus-tooling defect; left unread deliberately and not worked around. Roles below fall back to the index resolver and do not use channel_name, since the channel names are unknown without a working reader."
 [entry.expected]
 axes = ""
 shape = []
@@ -314,7 +314,7 @@ retain_raw = true
 [entry.source]
 kind = "http"
 url = "https://downloads.openmicroscopy.org/images/Leica-LIF/michael/PR2729_frameOrderCombinedScanTypes.lif"
-notes = "Fetched successfully (227 KB) but probe fails: bioio.exceptions.UnsupportedFileFormatError, no reader plugin claims .lif. bioio-lif is not in corpus/pyproject.toml's dependency list. Installing a LIF reader plugin is a phase 2 requirement, not a phase 1 corpus-tooling defect; left unread deliberately rather than worked around. Roles below fall back to the index resolver rather than channel_name, since the channel names are unknown without a working reader."
+notes = "Fetched successfully (227 KB) but probe fails: bioio.exceptions.UnsupportedFileFormatError, no reader plugin claims .lif. bioio-lif is not in corpus/pyproject.toml's dependency list. Installing a LIF reader plugin is a phase 2 requirement, not a phase 1 corpus-tooling defect; left unread deliberately and not worked around. Roles below fall back to the index resolver and do not use channel_name, since the channel names are unknown without a working reader."
 [entry.expected]
 axes = ""
 shape = []
@@ -347,7 +347,7 @@ retain_raw = true
 [entry.source]
 kind = "http"
 url = "https://downloads.openmicroscopy.org/images/ND2/jonas/divisionByZero/290110.tranMgc005cr.nd2"
-notes = "Fetched successfully (32.0 MB) but probe fails: bioio.exceptions.UnsupportedFileFormatError, no reader plugin claims .nd2. bioio-nd2 is not in corpus/pyproject.toml's dependency list. Installing an ND2 reader plugin is a phase 2 requirement, not a phase 1 corpus-tooling defect; left unread deliberately rather than worked around. Roles below fall back to the index resolver rather than channel_name, since the channel names are unknown without a working reader."
+notes = "Fetched successfully (32.0 MB) but probe fails: bioio.exceptions.UnsupportedFileFormatError, no reader plugin claims .nd2. bioio-nd2 is not in corpus/pyproject.toml's dependency list. Installing an ND2 reader plugin is a phase 2 requirement, not a phase 1 corpus-tooling defect; left unread deliberately and not worked around. Roles below fall back to the index resolver and do not use channel_name, since the channel names are unknown without a working reader."
 [entry.expected]
 axes = ""
 shape = []
@@ -380,7 +380,7 @@ retain_raw = true
 [entry.source]
 kind = "http"
 url = "https://downloads.openmicroscopy.org/images/Metamorph/zenodo-13642395/test_timelapse_20240816_s1_t1.TIF"
-notes = "The .nd sidecar for this dataset records DoWave=FALSE, NWavelengths=0: this file is single-channel MetaSeries, not multi-channel. It was kept anyway because no vendor directory under downloads.openmicroscopy.org offers a genuinely multi-channel single-file MetaMorph/MetaSeries stack under 50 MB; the alternative ssbd-repos-000232 dataset stores each wavelength as a separate single-plane TIFF rather than one multi-channel file. Both nuclear and fibre roles below resolve to the same, only, channel."
+notes = "The .nd sidecar for this dataset records DoWave=FALSE, NWavelengths=0: this file is single-channel MetaSeries, not multi-channel. It was kept anyway because no vendor directory under downloads.openmicroscopy.org offers a genuinely multi-channel single-file MetaMorph/MetaSeries stack under 50 MB; the alternative ssbd-repos-000232 dataset stores each wavelength as a separate single-plane TIFF and no multi-channel file. Both nuclear and fibre roles below resolve to the same, only, channel."
 [entry.expected]
 axes = "CYX"
 shape = [1, 1024, 1024]
@@ -405,7 +405,7 @@ raw_bytes = 2104744
 status = "probed"
 
 # Rung 3. BBBC021, six fields from one plate, channels arriving as sibling
-# single-channel files rather than planes. Copyright AstraZeneca
+# single-channel files and not planes. Copyright AstraZeneca
 # Pharmaceuticals, eval-only, never redistributed.
 [[entry]]
 id = "bbbc021-week4-27481"

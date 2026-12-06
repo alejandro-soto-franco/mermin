@@ -70,12 +70,12 @@ def _goldens(args: argparse.Namespace) -> int:
 def _hermetic_goldens(args: argparse.Namespace) -> int:
     """The hermetic sibling of `_goldens`: no manifest, no drive, no
     `tomlkit` past what `main`'s own module-level imports already require.
-    A separate subcommand rather than folded into `goldens` itself, because
+    This is a separate subcommand from `goldens` because
     `_goldens` unconditionally calls `load()` and looks every entry up in the
     mounted manifest, neither of which a phantom generated in process has.
     Kept in the same `mermin-corpus` tool as `goldens` so regenerating both
-    families is one command away from the other, rather than a second,
-    undiscoverable script -- the reason this exists at all."""
+    families is one command away from the other. A second, undiscoverable
+    script is the alternative this tool replaces."""
     selected = [args.entry] if args.entry else sorted(HERMETIC_ENTRIES)
     failed: list[str] = []
     for entry_id in selected:

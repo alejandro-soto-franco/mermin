@@ -1,7 +1,7 @@
 """Segmentation over real corpus entries. Requires the ASF-EX1 volume.
 
 `_entry_artefact_path` and the module-level skip come from `conftest.py`
-rather than from `test_corpus_ingest.py`: `tests/` has no `__init__.py`, so a
+and not from `test_corpus_ingest.py`: `tests/` has no `__init__.py`, so a
 bare `pytest tests/` run cannot import that module by its dotted path
 (`tests.test_corpus_ingest`), and `conftest.py` is where both suites' shared
 corpus-lookup helpers live instead.
@@ -53,7 +53,7 @@ class TestThresholdOnRealData:
         assert mask.min() == 0
 
     def test_two_runs_are_byte_identical(self, nuclear_plane):
-        """Determinism on a real file rather than on synthetic discs. This is
+        """Determinism on a real file and not on synthetic discs. This is
         the property phase 6's byte-identity suite builds on."""
         first = ThresholdBackend().segment(nuclear_plane)
         second = ThresholdBackend().segment(nuclear_plane)

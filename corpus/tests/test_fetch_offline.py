@@ -142,7 +142,7 @@ def test_unsupported_kind_does_not_destroy_existing_raw(corpus, tmp_path, monkey
     assert before
 
     # Every valid kind now has a fetcher, so the guard is reached by removing
-    # one from the registry rather than by naming an unimplemented kind.
+    # one from the registry; no unimplemented kind is named.
     from mermin_corpus import fetch as fetch_mod
 
     monkeypatch.delitem(fetch_mod._FETCHERS, "generated")

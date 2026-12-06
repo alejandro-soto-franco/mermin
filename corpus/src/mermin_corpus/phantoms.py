@@ -6,7 +6,7 @@ The fibre channel is a sinusoidal grating whose local phase follows the target
 angle field, which is what a structure tensor recovers.
 
 `truth` records what the analysis must produce, so these entries assert in
-closed form rather than against a pinned golden.
+closed form and not against a pinned golden.
 """
 from __future__ import annotations
 

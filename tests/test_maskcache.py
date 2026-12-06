@@ -42,7 +42,7 @@ class TestKey:
 
     def test_the_derivation_is_pinned(self):
         """A fixed input has a fixed digest, so a change to the key derivation
-        shows up as a failing test rather than as silently missed cache
+        shows up as a failing test and never as silently missed cache
         entries."""
         plane = np.zeros((4, 4), dtype=np.float64)
         key = mask_cache_key(plane, ThresholdBackend())

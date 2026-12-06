@@ -57,7 +57,7 @@ def test_closing_border_mode_matches_binary_closing_on_border_touching_foregroun
 
 def test_segment_cell_bodies_does_not_warn_and_keeps_the_border_mask():
     """The end-to-end call: no FutureWarning, and the border-touching
-    foreground survives closing rather than being eroded by the frame edge."""
+    foreground survives closing and the frame edge does not erode it."""
     foreground = np.zeros((40, 40), dtype=bool)
     foreground[19:21, :] = True
     foreground[:, 19:21] = True

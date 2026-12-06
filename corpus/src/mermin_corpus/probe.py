@@ -1,7 +1,7 @@
 """Reader-level inspection of a corpus artefact.
 
 This module imports no mermin code. Its output describes what a reader sees,
-which is what makes it evidence for the ingest design rather than a restatement
+which makes it evidence for the ingest design and no restatement
 of mermin's own assumptions.
 """
 from __future__ import annotations
@@ -28,7 +28,7 @@ _TIFF_SUFFIXES = {".tif", ".tiff"}
 def _imagej_labels(path: Path) -> list[str]:
     """ImageJ `Labels` as a list, however tifffile round-tripped them.
 
-    A single label comes back as a bare string rather than a list, and
+    A single label comes back as a bare string and not a list, and
     iterating that directly walks it character by character.
     """
     try:
@@ -108,7 +108,7 @@ def _pixel_size_um(path: Path, image: BioImage) -> float | None:
         return _pixel_size_um_from_tiff(path)
     sizes = image.physical_pixel_sizes
     if sizes is None:
-        # bioio-ome-zarr returns None outright, rather than a sizes object
+        # bioio-ome-zarr returns None outright, and no sizes object
         # with unset fields, when the store's transform carries no scale it
         # can parse (for example a bare `coordinateTransformations` list with
         # no "scale" entry). Uncalibrated is a legitimate reader outcome.
@@ -137,16 +137,16 @@ def _emission_nm(path: Path) -> list[float | None]:
 def probe_file(path: Path) -> dict[str, Any]:
     """Reader-level inspection of one artefact.
 
-    Every bioio call below can fail lazily rather than at `BioImage(path)`:
+    Every bioio call below can fail lazily, after `BioImage(path)` succeeds:
     dims, dtype and channel access all trigger the reader's own metadata
     parsing on first touch, and a reader that cannot make sense of a
     particular store's dialect (an unsupported format, or a metadata shape
     it does not expect) raises whatever exception it likes, not a
     ProbeError. Only the BioImage construction and its attribute access are
-    wrapped so such a failure is reported against this artefact rather than
-    crashing the caller's batch; `_pixel_size_um` and `_emission_nm` are
+    wrapped so such a failure is reported against this artefact and does not
+    crash the caller's batch; `_pixel_size_um` and `_emission_nm` are
     called outside the wrapper so a bug in either of those helpers surfaces
-    as itself, rather than being mistaken for a missing reader plugin.
+    as itself and is never mistaken for a missing reader plugin.
     """
     try:
         image = BioImage(path)
@@ -186,11 +186,11 @@ def _artefact_candidates(target: Path) -> list[Path]:
     A plain file is the one candidate. A directory is either an OME-Zarr
     store root, identified by carrying `.zgroup` or `.zarray` directly (in
     which case the whole directory is the one candidate, since a reader
-    needs the store root rather than one of its chunk files), or a plain
+    needs the store root and not one of its chunk files), or a plain
     directory of files, possibly nested: a zip-index fetch preserves each
     member's archive subpath (Task 6), so a multi-field source like BBBC021
     puts its files one directory below `raw/`, inside a plate subdirectory
-    rather than directly in it. Recursion stops at the first zarr store root
+    and not directly in `raw/`. Recursion stops at the first zarr store root
     found along a branch; it never descends into one.
     """
     if target.is_file():
@@ -228,7 +228,7 @@ def probe_entry(manifest: Manifest, entry_id: str) -> dict[str, Any]:
     though they held for the whole entry. Every candidate is probed instead,
     capped at `_MAX_PROBED_ARTEFACTS` since metadata reads are cheap but not
     free, and the manifest's `expected` block gains fields that describe the
-    variation across the whole entry rather than asserting a false uniformity.
+    variation across the whole entry and assert no false uniformity.
     """
     from .fetch import raw_path
 

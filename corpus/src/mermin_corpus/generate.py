@@ -12,7 +12,7 @@ golden set just because it exists in the manifest.
 
 Two of `idr0021-1884807` and `idr0062-6001240`'s `pixel_size_um` arguments
 are stated assumptions, not measurements: both OME-Zarr stores carry no
-calibration a reader can parse, so `1.0` is a probe value rather than the
+calibration a reader can parse, so `1.0` is a probe value and not the
 file's own scale. `idr0047-4496763`'s `pixel_size_um=1.0` is different: that
 one is the manifest's own authoritative reading. `GOLDEN_ENTRIES` records
 which is which, and `build_entry_record` writes it into the golden's
@@ -47,7 +47,7 @@ from .root import entry_dir
 
 #: entry id -> keyword arguments passed to `mermin.analyze()` beyond
 #: `segmentation="threshold"`, and whether `pixel_size_um` is a stated
-#: assumption rather than a measurement. Values measured by the phase 4
+#: assumption and no measurement. Values measured by the phase 4
 #: corpus survey (Q1/Q2); do not re-derive these by hand, they encode which
 #: reader-metadata gaps required a probe value and which channel mapping
 #: the manifest's own roles predict.
@@ -91,7 +91,7 @@ _ENVIRONMENT_PACKAGES = (
 
 
 def goldens_dir() -> Path:
-    """`corpus/goldens`, resolved relative to this file rather than the
+    """`corpus/goldens`, resolved relative to this file and not the
     current working directory, so the generator writes to the same place
     whether it is run from the repository root or from inside `corpus/`."""
     return Path(__file__).resolve().parent.parent.parent / "goldens"
@@ -102,14 +102,14 @@ def golden_path(entry_id: str) -> Path:
 
 
 def _environment() -> dict[str, str]:
-    """Installed versions, read through `importlib.metadata` rather than
+    """Installed versions, read through `importlib.metadata` and never
     hardcoded, so a dependency bump shows up as an `environment` difference
-    the next time `--check` runs, instead of silently going unrecorded.
+    the next time `--check` runs and never goes silently unrecorded.
 
     `mermin` is not a distribution on this worktree's `PYTHONPATH` (no
     wheel built, no `.dist-info`), so `importlib.metadata.version("mermin")`
     would raise; `mermin.__version__` already carries the correct fallback
-    for that case (`mermin/__init__.py`), so it is used directly rather than
+    for that case (`mermin/__init__.py`), so it is used directly and not
     reimplemented here.
     """
     import mermin
@@ -124,7 +124,7 @@ def _artefact_path(entry: Any) -> Path:
     """The artefact a probed entry resolves to.
 
     This reads `probe.py`'s own output (`meta.json`'s `artefacts[0]`, the
-    same file it calls `summary`) rather than re-walking the corpus
+    same file it calls `summary`) and does not re-walk the corpus
     directory tree itself: `probe.probe_entry` already decided, for every
     entry regardless of source kind, which candidate is canonical. Re-deriving
     that choice here would be a second resolver liable to disagree with the

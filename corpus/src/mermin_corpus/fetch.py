@@ -2,7 +2,7 @@
 
 Raw bytes are always retained. The only destructive action here is overwriting
 an entry's own raw directory under `force`, and a recorded hash that disagrees
-with what regenerates or re-downloads is an error rather than an update.
+with what regenerates or re-downloads is an error and no update.
 """
 from __future__ import annotations
 
@@ -245,7 +245,7 @@ def fetch_entry(manifest: Manifest, entry_id: str, force: bool = False) -> Path:
 
         # Fetch into staging first, so an existing artefact is only ever
         # replaced by a complete one. A failed fetch leaves the old bytes
-        # untouched rather than deleting them and raising.
+        # untouched; the fetch does not delete them and raise.
         staging = dest.parent / f".{dest.name}.incoming"
         if staging.exists():
             shutil.rmtree(staging)

@@ -9,7 +9,7 @@ was written, not to a property inferred from a golden itself.
 Like `goldens.py`, this module never imports `mermin`: it reads an
 `AnalysisResult` by attribute, so it can run with no drive, no built Rust
 extension, and no `mermin` on the path. `check_invariants` reports every
-violation it finds rather than raising on the first, so a caller sees the
+violation it finds and does not raise on the first, so a caller sees the
 whole picture in one pass. It does not defend against a malformed result
 (a missing attribute or key raises `AttributeError`/`KeyError` as normal
 attribute access would); that is a programming error in the caller, not an
@@ -28,7 +28,7 @@ CHARGE_TOLERANCE = 1e-9
 
 #: The smallest area observed anywhere in the corpus was 0.5 square pixels;
 #: 0.25 sits below every real value and above zero, so a degenerate contour
-#: surfaces here rather than propagating into the Landau-de Gennes fit.
+#: surfaces here and never propagates into the Landau-de Gennes fit.
 MIN_AREA = 0.25
 
 
@@ -40,8 +40,8 @@ class Violation:
 
 def _field_location(shape: tuple[int, ...], flat_index: int) -> tuple[int, ...]:
     """The multi-dimensional index of a flat (`argmin`/`argmax`-style) index
-    into an array of this shape, so a violation can name a pixel rather than
-    just a value."""
+    into an array of this shape, so a violation can name a pixel and
+    not only a value."""
     if len(shape) <= 1:
         return (flat_index,)
     return divmod(flat_index, shape[-1])
@@ -77,9 +77,9 @@ def _check_coherence_range(result: Any) -> Violation | None:
 
 def _check_area_floor(result: Any) -> Violation | None:
     """A cell area of zero pixels, in this data, does not exist: 0.25 square
-    pixels is a floor a degenerate contour must fail rather than sneak
-    through. The detail names the row of each offending cell, so a corpus
-    entry with hundreds of cells has a locator rather than just a count."""
+    pixels is a floor that a degenerate contour must fail to pass.
+    The detail names the row of each offending cell, so a corpus
+    entry with hundreds of cells has a locator and not only a count."""
     areas = [float(a) for a in result.cells["area"]]
     offenders = [(index, area) for index, area in enumerate(areas) if area < MIN_AREA]
     if offenders:
@@ -162,7 +162,7 @@ def check_invariants(result: Any, *, k: int = 2) -> list[Violation]:
 
     A result with no cells has nothing for the area floor or the cell/nucleus
     count to check, and a result with no defects has nothing for the charge
-    check to check: both are vacuously satisfied rather than treated as
+    check to check: both are vacuously satisfied and not treated as
     violations, since an empty result is not itself a defect.
     """
     _validate_k(k)

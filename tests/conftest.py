@@ -7,7 +7,7 @@ raises `ModuleNotFoundError: No module named 'tests'` under this
 invocation). `conftest.py` itself has no such problem, since pytest always
 makes it importable from any test module in the same directory, so the
 corpus-manifest helpers shared by `test_corpus_ingest.py` and
-`test_corpus_segmentation.py` live here instead of in either suite.
+`test_corpus_segmentation.py` live here and not in either suite.
 """
 import json
 import sys
@@ -49,7 +49,7 @@ def require_corpus() -> None:
 
     Call at module level before importing anything that needs the volume or
     the heavy imaging dependencies it implies, so an unmounted drive skips
-    cleanly rather than failing on an unrelated `ModuleNotFoundError`.
+    cleanly and does not fail on an unrelated `ModuleNotFoundError`.
     """
     if not MANIFEST_PATH.exists():
         import pytest
@@ -70,7 +70,7 @@ def _entry_artefact_path(entry_id: str) -> Path:
 
     Reads the manifest for the entry's partition, then the `meta.json` that
     sits beside the entry's data for the artefact path the phase 1 prober
-    recorded, rather than hardcoding a corpus layout here.
+    recorded, so no corpus layout is hardcoded here.
     """
     manifest = _manifest()
     entry = next((e for e in manifest["entry"] if e["id"] == entry_id), None)

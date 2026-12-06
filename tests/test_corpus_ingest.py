@@ -15,8 +15,8 @@ the repository root has no root-level pytest config to read the former from).
 
 The manifest-presence check runs before importing `mermin.ingest` (which
 pulls in `bioio`), so the module skips cleanly on a machine that has neither
-the corpus volume nor the heavy imaging dependencies installed, rather than
-erroring on an unrelated `ModuleNotFoundError`.
+the corpus volume nor the heavy imaging dependencies installed, and does not
+error on an unrelated `ModuleNotFoundError`.
 
 `MANIFEST_PATH` and `_entry_artefact_path` live in `tests/conftest.py`
 because `tests/` has no `__init__.py`: a bare `pytest tests/` run cannot
@@ -79,7 +79,7 @@ def test_montano_c08_dsv_resolves_nuclear_1_fibre_2_by_emission():
 def test_montano_calibration_reference_is_unresolvable():
     # jm008.3_..._w4.tif is the batch's pixel-size calibration reference, a
     # single-channel file with no emission metadata, not an analysis target.
-    # It must raise rather than pairing its one channel with itself.
+    # It must raise and never pair its one channel with itself.
     calibration_ref = (
         MONTANO_DIR
         / "jm008.3_ifg2vg3p_tgfbe2response_2hr_C05_sx_1_sy_1_w4.tif"

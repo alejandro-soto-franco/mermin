@@ -89,7 +89,7 @@ class TestCellposeBackendRunsForReal:
     def test_segment_nuclei_with_provenance_runs_the_same_path(self):
         """The dispatch layer `analyze` actually calls, not `segment`
         directly, so that a break confined to `segment_nuclei_with_provenance`
-        - rather than to `CellposeBackend.segment` itself - is also caught."""
+        and not in `CellposeBackend.segment` itself is also caught."""
         from mermin.backends import CellposeBackend
         from mermin.segment import segment_nuclei_with_provenance
 

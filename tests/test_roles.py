@@ -26,7 +26,7 @@ def test_explicit_mapping_rejects_an_out_of_range_index():
 
 def test_explicit_mapping_rejects_a_negative_index():
     # A negative index binds silently to the last channel via Python/numpy
-    # wraparound rather than raising, which is worse than an out-of-range
+    # wraparound and does not raise, which is worse than an out-of-range
     # error: on a one-channel file it collides two roles onto the same
     # plane with no warning at all.
     with pytest.raises(RoleError, match="fibre.*channel -1"):

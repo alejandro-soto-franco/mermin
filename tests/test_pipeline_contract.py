@@ -161,7 +161,7 @@ def test_every_name_in_all_is_reachable_via_getattr():
     """`__init__.py` declares `__all__` and resolves each name lazily through
     `__getattr__`. A name present in one and missing from the other raises
     AttributeError only when something actually asks for it, so this walks
-    every declared name rather than trusting the two lists agree by
+    every declared name and does not trust the two lists to agree by
     inspection."""
     import mermin
 
@@ -243,7 +243,7 @@ def test_analyze_takes_segmentation_and_mask_cache():
 
 
 def test_analyze_no_longer_takes_cellpose_diameter():
-    """Removed rather than deprecated: backend parameters belong on the
+    """Removed and not deprecated: backend parameters belong on the
     backend."""
     from mermin.pipeline import analyze
 

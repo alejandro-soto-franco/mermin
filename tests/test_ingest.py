@@ -40,7 +40,7 @@ def test_planes_are_native_endian_float64(tmp_path):
     # bioio as a single channel with a Z extent of 2, not two channels, so
     # this must go through `_write` like every other fixture here: without
     # it, `channels={"fibre": 1}` names a channel that does not exist and
-    # role resolution now rejects it rather than reading the wrong plane.
+    # role resolution now rejects it and reads no wrong plane.
     p = _write(tmp_path / "be.tif", np.zeros((2, 16, 16), dtype=">f4"))
     img = open_image(p, channels={"nuclear": 0, "fibre": 1}, pixel_size_um=1.0)
     for plane in img.planes.values():
@@ -73,7 +73,7 @@ def test_projection_is_recorded(tmp_path):
 def _write_zstack(path):
     # ImageJ hyperstacks require TZCYXS axis order on write.
     # Z=0 and Z=1 share a hot square (200, then 50) so max and mean disagree
-    # there rather than by a uniform scale factor; Z=2 carries a disjoint
+    # there and not by a uniform scale factor; Z=2 carries a disjoint
     # square (100) so single(z=0), max and mean are each a distinguishable
     # pattern after percentile normalisation, not merely a rescaled copy.
     data = np.zeros((3, 2, 8, 8), dtype=np.uint16)

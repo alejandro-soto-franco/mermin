@@ -1,6 +1,6 @@
 """TOML manifest for the corpus, loaded and written through tomlkit.
 
-tomlkit is used rather than tomllib plus a writer because the manifest is
+tomlkit replaces tomllib plus a writer because the manifest is
 edited in place by fetch and probe, and its comments and key order are part of
 the document.
 """
@@ -129,7 +129,7 @@ class Manifest:
         """Write the entry's expected block.
 
         TOML has no null, so a `None` value removes the key from the table
-        rather than writing it; the in-memory `Entry.expected` mirrors that
+        and writes no value; the in-memory `Entry.expected` mirrors that
         removal.
         """
         table = self._table(entry_id)["expected"]

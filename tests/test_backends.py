@@ -21,7 +21,7 @@ def big_and_small_squares(shape=(200, 120)):
 
     An elongated rectangle's distance transform has a flat ridge along its
     long axis, which `peak_local_max` (with a finite `min_distance`) breaks
-    into several seeds rather than one - that shape does not isolate the
+    into several seeds, and that shape does not isolate the
     sort. A square's distance transform is a single pyramid with one
     interior maximum, so each blob here contributes exactly one seed.
 
@@ -132,7 +132,7 @@ def test_remove_small_objects_keeps_exactly_min_size_drops_one_less():
 
     `skimage.morphology.remove_small_objects` moved this boundary between
     0.25 and 0.26 (`< min_size` became `<= max_size`), which is exactly why
-    `_remove_small_objects` is written out rather than delegated. Areas are
+    `_remove_small_objects` is written out and not delegated. Areas are
     exact rectangles so the pixel counts are known, not incidental."""
     foreground = np.zeros((10, 20), dtype=bool)
     foreground[0:5, 0:5] = True  # 5 x 5 = 25 pixels: exactly min_size

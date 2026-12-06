@@ -159,7 +159,7 @@ class TestMultipleViolationsAllReport:
 
 class TestKValidation:
     """`k` is a caller-supplied argument, not a property of the result, so a
-    bad `k` is a programming error and raises rather than reporting a
+    bad `k` is a programming error and raises, and reports no
     `Violation`."""
 
     def test_k_zero_raises_a_clear_error_naming_k(self):
@@ -182,7 +182,7 @@ class TestKValidation:
 class TestViolationDetailsAreLocatable:
     """`area_floor` and `defect_charge_multiple_of_1_over_k` must name where
     the offending value lives, not just what it was, so a corpus entry with
-    hundreds of cells or defects has a locator rather than a bare count."""
+    hundreds of cells or defects has a locator and not a bare count."""
 
     def test_area_floor_names_the_offending_row_index(self):
         result = fake_result(areas=[1.0, 0.1, 1.0])

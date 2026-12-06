@@ -207,7 +207,7 @@ def test_pixel_size_um_is_none_when_the_reader_reports_no_sizes_object(tmp_path)
 def test_probe_file_raises_probe_error_for_an_unreadable_format(tmp_path):
     """A format with no installed bioio reader plugin must surface as a
     ProbeError so the CLI's per-entry handling records it and continues the
-    batch, rather than an uncaught bioio exception crashing the whole run.
+    batch, so no uncaught bioio exception crashes the whole run.
     """
     p = tmp_path / "unreadable.czi"
     p.write_bytes(b"not a real czi file")
@@ -243,7 +243,7 @@ def test_probe_file_wraps_a_failure_that_surfaces_only_on_dims_access(tmp_path, 
 def test_probe_entry_finds_files_nested_below_the_target_directory(tmp_path, monkeypatch):
     """A zip-index fetch preserves each member's archive subpath (Task 6), so
     a multi-field source like BBBC021 puts its files one directory below
-    `raw/`, inside a plate subdirectory, rather than directly in it.
+    `raw/`, inside a plate subdirectory and not directly in it.
     `iterdir()` alone would hand the reader that subdirectory itself, which
     no bioio plugin can open. Reachable against a real BBBC021 fetch.
     """
@@ -330,8 +330,8 @@ def test_drive_reprobe_matches_the_recorded_expected_for_variable_entries():
 
     This is the automated check for the branch's central claim: that
     montano-hvf-2026-04's `expected` block now records the batch's channel
-    variation across all forty-nine files, rather than one file's facts
-    standing in for the whole entry.
+    variation across all forty-nine files, and no single file's facts
+    stand in for the whole entry.
     """
     import os
     from pathlib import Path

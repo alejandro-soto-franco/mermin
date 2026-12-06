@@ -32,7 +32,7 @@ def _write_synthetic_two_channel_tif(path):
     Six discs, not three: `analyze()` only takes the `orientational_correlation`
     branch in `pipeline.py` when `len(labels) >= 3`, and a fixture holding
     exactly three cells covers that branch by a margin of one. Six keeps the
-    coverage clear of the threshold rather than incidental to it.
+    coverage clear of the threshold and not incidental to it.
     """
     h, w = 96, 96
     nuclear = np.zeros((h, w), dtype=np.uint16)
@@ -156,7 +156,7 @@ def test_analyze_runs_end_to_end_on_a_synthetic_image(tmp_path):
 
     # Six nuclei, comfortably above the `len(labels) >= 3` threshold that
     # gates the `orientational_correlation` branch in `pipeline.py`, so this
-    # assertion states the branch coverage rather than leaving it incidental.
+    # assertion states the branch coverage and leaves nothing incidental.
     assert len(result.cells) >= 6
 
     assert result.segmentation["backend"] == "threshold"

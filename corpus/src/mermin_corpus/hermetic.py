@@ -53,7 +53,7 @@ HERMETIC_ENTRIES: dict[str, dict[str, Any]] = {
 }
 
 #: Same package list as `mermin_corpus.generate._ENVIRONMENT_PACKAGES`,
-#: duplicated rather than imported: importing `.generate` pulls in
+#: duplicated and not imported: importing `.generate` pulls in
 #: `.manifest` and therefore `tomlkit`, which is exactly what this module
 #: must not require.
 _ENVIRONMENT_PACKAGES = (
@@ -77,7 +77,7 @@ _SEED_MANIFEST = (
 
 
 def hermetic_goldens_dir() -> Path:
-    """`tests/hermetic_goldens`, resolved relative to this file rather than
+    """`tests/hermetic_goldens`, resolved relative to this file and not
     the current working directory, mirroring `generate.goldens_dir`. Kept
     under `tests/`, not `corpus/goldens/`: the latter is the real, drive-
     backed goldens' directory, and `tests/test_corpus_goldens.py` globs it
@@ -143,7 +143,7 @@ def build_hermetic_record(entry_id: str, *, tmp_dir: Path) -> dict[str, Any]:
     # Same ImageJ-flavoured TIFF convention `mermin_corpus.fetch._fetch_generated`
     # writes for the real, drive-backed phantom entries, so this record is
     # built from the identical construction the corpus goldens are, only
-    # in process rather than read off ASF-EX1.
+    # in process and not read off ASF-EX1.
     path = tmp_dir / f"{entry_id}.tif"
     tifffile.imwrite(
         path,

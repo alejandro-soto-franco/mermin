@@ -22,8 +22,8 @@ def fake_result(*, n_cells=3, area_mean=10.0, splay=1.25, corr_len=4.0,
     # Every column the real pipeline (`mermin.pipeline.analyze`) puts on
     # `cells`, not just the four the original golden happened to name.
     # Values differ per row and per column so a scaling attack on any one
-    # column is detectable in its own min/max/mean rather than accidentally
-    # cancelling.
+    # column is detectable in its own min/max/mean and never cancels
+    # by accident.
     cells = pl.DataFrame(
         {
             "label": list(range(1, n_cells + 1)),
@@ -201,7 +201,7 @@ class TestCompare:
 
     def test_nan_is_always_a_difference(self):
         """NaN never equals itself, and a NaN appearing where a number was is a
-        defect, so it must surface rather than compare equal."""
+        defect, so it must surface and never compare equal."""
         diffs = compare(record(corr_len=4.0), record(corr_len=math.nan))
         assert any("correlation_length" in d.path for d in diffs)
 

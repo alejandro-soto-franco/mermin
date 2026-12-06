@@ -15,7 +15,7 @@ spatial quadrants. A per-quadrant statistic was chosen over two other
 options considered: a hash of the raw array is exact and would catch any
 rearrangement, but a hash tells a reader nothing about what moved and is
 brittle to last-bit floating-point noise, which this module otherwise treats
-as absorbed rather than as a defect (see `TIGHT`/`LOOSE` below); dumping the
+as absorbed and not as a defect (see `TIGHT`/`LOOSE` below); dumping the
 full field is exact and legible but unreadable as a diff and would bloat the
 golden by orders of magnitude on the corpus's largest entry (4015x4015).
 Quadrant statistics are cheap, round-trip through JSON as four ordinary
@@ -56,7 +56,7 @@ import numpy as np
 
 SCHEMA_VERSION = "1"
 
-# Relative tolerances. The split is measured rather than stylistic.
+# Relative tolerances. The split is measured and has no stylistic basis.
 #
 # `frank` and the field summaries come from the structure tensor of the fibre
 # plane and never touch a segmentation mask, so they reproduce to the last bit
@@ -95,7 +95,7 @@ SCHEMA_VERSION = "1"
 # 1.652809e-06, just outside it: `montano-hvf-2026-04`'s
 # `numerics.cells.elongation_angle.mean`, ten orders of magnitude above
 # every other field's floors-run delta (1e-15 to 1e-16, machine epsilon).
-# Part of that was a wrong statistic rather than noise for `LOOSE` to
+# Part of that was a wrong statistic and no noise for `LOOSE` to
 # absorb: a plain arithmetic mean of a modulo-pi angle jumps when a cell's
 # angle crosses the wrap point, so `_circular_mean_and_resultant` replaced
 # it for every angular quantity here (`theta`, `elongation_angle`,
@@ -113,15 +113,15 @@ SCHEMA_VERSION = "1"
 # through `symmetric_eigen` and an `evals[0] >= evals[1]` tie-break, which
 # falls differently between compiled `_native` builds: the delta is
 # identical to every digit on Python 3.11 across every dependency set tried,
-# and is exactly 0.0 on 3.13, so the trigger is the binary rather than any
+# and is exactly 0.0 on 3.13, so the trigger is the binary and no
 # dependency version. That one cell moving its doubled angle by 7.69e-3,
 # spread over 1495 cells, predicts a mean shift of 1.17e-5 against 1.1398e-5
 # measured, which accounts for the whole residual. `fit_nuclear_ellipse`
 # uses a closed-form `atan2` with no such branch, which is why
 # `nuclear_angle` is stable at a resultant of 0.048.
 #
-# Aggregate conditioning is not the explanation, and was tested rather than
-# assumed: `idr0062` has a resultant of 0.249, essentially montano's, and
+# Aggregate conditioning is not the explanation, and was tested and
+# not assumed: `idr0062` has a resultant of 0.249, essentially montano's, and
 # reproduces to 1.3e-16.
 #
 # So `LOOSE` stays at `1e-6`. One leaf of 63, on one entry, moving only
@@ -130,7 +130,7 @@ SCHEMA_VERSION = "1"
 # fix is to weight this circular mean by `elongation`, so a degenerate cell
 # contributes nothing, which is the convention `cell_orientations` already
 # uses with coherence; that needs a golden regeneration and is recorded as a
-# follow-up rather than done here.
+# follow-up and not done here.
 TIGHT = 1e-12
 LOOSE = 1e-6
 
@@ -141,7 +141,7 @@ LOOSE = 1e-6
 # `counts.cells` (row count). Every other column `result.cells` carries is
 # summarised, not a fixed subset: `build_record` reads the frame's own
 # column list, so a new numeric column added to the pipeline is captured the
-# moment it appears rather than needing this module taught its name.
+# moment it appears, with no need to teach this module its name.
 _CELL_IDENTIFIER_COLUMNS = frozenset({"label"})
 
 # `cells` columns holding an orientation angle identified modulo pi, not an
@@ -153,7 +153,7 @@ _CELL_IDENTIFIER_COLUMNS = frozenset({"label"})
 # identically and wraps it the same way. Both are eigenvector/ellipse-axis
 # orientations with no preferred sign, the same identification `theta`
 # carries (see the module docstring), so both are summarised with
-# `_circular_summarise` rather than `_summarise`.
+# `_circular_summarise` and not `_summarise`.
 _CELL_ANGULAR_COLUMNS = frozenset({"elongation_angle", "nuclear_angle"})
 
 
@@ -215,8 +215,8 @@ def _quadrant_means(field: Any) -> dict[str, float]:
     For `coherence` and `optimal_sigma` only: ordinary linear quantities.
     `theta`, identified modulo pi, needs `_circular_quadrant_means` instead,
     or the same wrap-around error the module docstring describes for the
-    whole field shows up per quadrant. See the module docstring for why a
-    quadrant statistic at all, rather than a hash or a full dump.
+    whole field shows up per quadrant. See the module docstring for the reason a
+    quadrant statistic is used and not a hash or a full dump.
     """
     return {name: float(sub.mean()) for name, sub in _quadrant_slices(field).items()}
 
@@ -312,7 +312,7 @@ def build_record(
     # symmetric about zero leaves all three unchanged, so `[+0.5, -0.5]`
     # would survive a global sign flip. No corpus entry has such a set, and
     # the per-detection charges are not pinned individually because their
-    # count runs to five figures, but the gap is real rather than closed.
+    # count runs to five figures, but the gap is real and open.
     charges = [float(d["charge"]) for d in result.defects]
 
     return {
@@ -355,7 +355,7 @@ def build_record(
                 # scale at every pixel independently), the same shape as
                 # `theta` and `coherence`, not a single scalar chosen once
                 # for the whole image. It is summarised the same way they
-                # are rather than cast through `float()`, which raised on
+                # are, and not cast through `float()`, which raised on
                 # every real (non-`fake_result`) analysis: `float()` only
                 # accepts a 0-dimensional array.
                 "optimal_sigma_mean": float(optimal_sigma.mean()),
@@ -365,16 +365,16 @@ def build_record(
                 # including a full spatial reversal (`field[::-1, ::-1]`) of
                 # exactly the arrays `analyze()` hands the caller. Per-
                 # quadrant means close that gap; see the module docstring
-                # for why quadrant means rather than a hash or a full dump.
+                # for why quadrant means are used and not a hash or a full dump.
                 "optimal_sigma_quadrants": _quadrant_means(optimal_sigma),
                 # `theta` is a director angle identified modulo pi (see the
                 # module docstring), so its mean and dispersion use
-                # `_circular_mean_and_resultant` rather than `theta.mean()`/
+                # `_circular_mean_and_resultant` and not `theta.mean()`/
                 # `theta.std()`: a plain arithmetic mean is not merely
                 # fragile for this quantity, it is the wrong statistic, and
                 # `theta_resultant_length` (1.0 concentrated, 0.0 spread)
-                # replaces a standard deviation rather than inventing a
-                # circular one.
+                # replaces a standard deviation, and no
+                # circular standard deviation is invented.
                 "theta_mean": theta_mean,
                 "theta_resultant_length": theta_resultant_length,
                 "theta_quadrants": _circular_quadrant_means(theta),
@@ -389,12 +389,12 @@ def build_record(
                 # `correlation_length` can both hold steady while `G_k(r)`
                 # changes shape. `analyze()` takes the `len(labels) < 3`
                 # fallback with both lists empty, in which case these are
-                # `None` rather than an aggregate of nothing.
+                # `None` and not an aggregate of nothing.
                 # `len(...)`, not bare truthiness: `_native.orientational_
                 # correlation` returns `r_bins`/`g_values` as numpy arrays on
                 # every real analysis (only the `len(labels) < 3` fallback in
                 # `analyze()` uses plain empty lists), and `bool()` on a
-                # multi-element ndarray raises rather than testing emptiness.
+                # multi-element ndarray raises and does not test emptiness.
                 "g_values": {
                     "min": float(min(g_values)),
                     "max": float(max(g_values)),
@@ -436,7 +436,7 @@ class _Missing:
     field: `Difference.__str__` formats both sides with `!r`, and that is
     the acceptance-critical path where a message most needs to be readable,
     not a raw memory address. `__repr__` overridden so `expected {...}, got
-    <missing>` reads as what happened rather than an implementation detail.
+    <missing>` reads as what happened and not as an implementation detail.
     """
 
     def __repr__(self) -> str:
@@ -452,7 +452,7 @@ def _close(golden: Any, current: Any, tolerance: float) -> bool:
     if not isinstance(golden, (int, float)) or not isinstance(current, (int, float)):
         return golden == current
     # NaN never compares equal, including to itself. A NaN where a number was
-    # is a defect, so it must surface as a difference rather than pass.
+    # is a defect, so it must surface as a difference and never pass.
     if math.isnan(golden) or math.isnan(current):
         return False
     if math.isinf(golden) or math.isinf(current):
@@ -502,10 +502,10 @@ def _walk(golden: Any, current: Any, path: str, kind: str, tolerance: float | No
 
 
 # Which tolerance each branch of `numerics` takes. Anything not named here is
-# compared exactly, so a new field added to a record fails loudly rather than
-# being silently unchecked. `defects` is deliberately absent: a detected
+# compared exactly, so a new field added to a record fails loudly and is
+# never silently unchecked. `defects` is deliberately absent: a detected
 # charge is discrete and quantised, not a mask-boundary-sensitive statistic,
-# so it takes the same exact path as an unrecognised section rather than a
+# so it takes the same exact path as an unrecognised section and gets no
 # named tolerance.
 _NUMERIC_TOLERANCE = {
     "frank": TIGHT,
@@ -533,7 +533,7 @@ def compare(golden: dict[str, Any], current: dict[str, Any]) -> list[Difference]
     applied inside `numerics`: a section neither known to this function nor
     present in the other record is a difference in its own right, so a section
     added to `build_record` without being taught to `compare` fails loudly
-    rather than going unchecked from the moment it exists.
+    and is checked from the moment it exists.
     """
     out: list[Difference] = []
 
