@@ -31,7 +31,7 @@ pub fn detect_defects_py(
     defects_to_py(py, &defects)
 }
 
-/// Validate the Poincare-Hopf theorem: sum of defect charges should equal
+/// Validate the Poincare–Hopf theorem: sum of defect charges should equal
 /// the Euler characteristic.
 ///
 /// `charges`: list of defect charges.

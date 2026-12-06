@@ -3,7 +3,7 @@
 use mermin_core::Real;
 use serde::{Deserialize, Serialize};
 
-/// Landau-de Gennes free energy parameters.
+/// Landau–de Gennes free energy parameters.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LdGParams {
     /// Landau coefficient a (< 0 for ordered phase).
@@ -16,7 +16,7 @@ pub struct LdGParams {
     pub k_elastic: Real,
 }
 
-/// Compute the bulk Landau-de Gennes free energy density for a 2D Q-tensor.
+/// Compute the bulk Landau–de Gennes free energy density for a 2D Q-tensor.
 ///
 /// For 2D (traceless symmetric 2x2):
 ///   f_bulk = (a/2) * |Q|^2 + (c/4) * |Q|^4
@@ -27,7 +27,7 @@ pub fn bulk_energy_density_2d(s: Real, params: &LdGParams) -> Real {
     (params.a / 2.0) * q_sq + (params.c / 4.0) * q_sq * q_sq
 }
 
-/// Estimate Landau-de Gennes parameters from the observed scalar order parameter distribution.
+/// Estimate Landau–de Gennes parameters from the observed scalar order parameter distribution.
 ///
 /// Uses moment matching:
 ///   - Equilibrium S_eq = sqrt(-a / (2c)) in 2D

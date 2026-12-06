@@ -12,7 +12,7 @@ $k$-atic alignment analysis of fluorescence microscopy.
 
 Named after [N. David Mermin](https://en.wikipedia.org/wiki/N._David_Mermin), whose 1979 *Reviews of Modern Physics* paper "The topological theory of defects in ordered media" supplies the mathematical framework that mermin applies to experimental microscopy data.
 
-mermin reads multi-channel fluorescence microscopy images (TIFF, OME-TIFF, OME-Zarr and other formats [bioio](https://github.com/bioio-devs/bioio) supports) and analyses cell alignment. It computes per-cell shape descriptors, an orientation field with topological defect detection, an orientational correlation function, and Frank energy and Landau-de Gennes parameter estimates. File metadata resolves the nuclear and fibre channel roles unless the caller supplies them.
+mermin reads multi-channel fluorescence microscopy images (TIFF, OME-TIFF, OME-Zarr and other formats [bioio](https://github.com/bioio-devs/bioio) supports) and analyses cell alignment. It computes per-cell shape descriptors, an orientation field with topological defect detection, an orientational correlation function, and Frank energy and Landau–de Gennes parameter estimates. File metadata resolves the nuclear and fibre channel roles unless the caller supplies them.
 
 ## Features
 
@@ -184,7 +184,7 @@ TIFF, OME-TIFF, OME-Zarr (nuclear + fibre channels)
   |
   +-- 6. Statistics: G_k(r), Ripley's K, block bootstrap, permutation tests
   |
-  +-- 7. Theory: Frank energy, Landau-de Gennes fit, activity estimation
+  +-- 7. Theory: Frank energy, Landau–de Gennes fit, activity estimation
   |
   +-- Output: `AnalysisResult` (per-cell polars DataFrame, field arrays, in memory).
       `Experiment.report()` writes a JSON summary of per-image results.
@@ -246,7 +246,7 @@ Precision: polygon area and perimeter match shapely to machine precision (rel er
 
 mermin uses the [cartan](https://crates.io/crates/cartan) ecosystem for differential geometry:
 - cartan-geo: holonomy-based topological defect detection
-- cartan-optim: Riemannian trust region for Landau-de Gennes fitting
+- cartan-optim: Riemannian trust region for Landau–de Gennes fitting
 
 Python dependencies: numpy, polars, scikit-image, scipy, tifffile, and [bioio](https://github.com/bioio-devs/bioio) (with the `bioio-ome-tiff`, `bioio-ome-zarr` and `bioio-tifffile` plugins) for file I/O. Cellpose 4 is an optional extra, `mermin[cellpose]`.
 

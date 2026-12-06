@@ -3,7 +3,7 @@
 use crate::defects::Defect;
 use mermin_core::Real;
 
-/// Validate the Poincare-Hopf theorem: sum of defect charges must equal
+/// Validate the Poincare–Hopf theorem: sum of defect charges must equal
 /// the Euler characteristic of the domain.
 ///
 /// For a disk (simply connected planar domain), chi = 1.

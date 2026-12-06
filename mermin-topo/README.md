@@ -1,6 +1,6 @@
 # mermin-topo
 
-Topological defect detection, Poincare-Hopf validation, and persistent homology. Part of the [mermin](https://crates.io/crates/mermin) library.
+Topological defect detection, Poincare–Hopf validation, and persistent homology. Part of the [mermin](https://crates.io/crates/mermin) library.
 
 ## Features
 
@@ -9,7 +9,7 @@ Topological defect detection, Poincare-Hopf validation, and persistent homology.
   - Nematic (k=2): +/- 1/2 charge defects
   - Polar (k=1): +/- 1 charge defects
   - Hexatic (k=6): +/- 1/6 charge defects
-- Poincare-Hopf validation: verifies that the sum of defect charges equals the Euler characteristic of the domain (sanity check for detection completeness)
+- Poincare–Hopf validation: verifies that the sum of defect charges equals the Euler characteristic of the domain (sanity check for detection completeness)
 - Persistent homology: boundary matrix reduction on Delaunay complex filtrations by ascending alignment magnitude
   - H_0 features: robust alignment domains
   - H_1 features: orientational vortices

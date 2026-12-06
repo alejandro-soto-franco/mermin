@@ -32,7 +32,7 @@ pub fn frank_energy_py(
     Ok(dict.into())
 }
 
-/// Estimate Landau-de Gennes parameters from the scalar order parameter distribution.
+/// Estimate Landau–de Gennes parameters from the scalar order parameter distribution.
 ///
 /// `s_values`: 1D array of per-cell scalar order parameter |psi_2|.
 /// `correlation_length`: xi from G_2(r) exponential decay fit (in pixels).

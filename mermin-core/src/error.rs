@@ -23,7 +23,7 @@ pub enum MerminError {
     #[error("no cells found in segmentation")]
     NoCells,
 
-    #[error("Poincare-Hopf violation: charge sum {sum:.3} != Euler characteristic {chi}")]
+    #[error("Poincare–Hopf violation: charge sum {sum:.3} != Euler characteristic {chi}")]
     PoincareHopfViolation { sum: f64, chi: i32 },
 
     #[error("{0}")]

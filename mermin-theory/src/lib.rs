@@ -1,4 +1,4 @@
-//! Continuum theory: Frank energy, Landau-de Gennes fitting, activity estimation.
+//! Continuum theory: Frank energy, Landau–de Gennes fitting, activity estimation.
 
 pub mod activity;
 pub mod frank;

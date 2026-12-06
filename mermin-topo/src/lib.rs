@@ -1,4 +1,4 @@
-//! Topological defect detection, Poincare-Hopf validation, and persistent homology.
+//! Topological defect detection, Poincare–Hopf validation, and persistent homology.
 
 pub mod defects;
 pub mod delaunay_defects;

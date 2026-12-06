@@ -18,7 +18,7 @@
 | `ripley_k(points, bbox, r_values)` | mermin-stats | Ripley's K-function for point patterns |
 | `permutation_test(values_a, values_b, n_perms, seed)` | mermin-stats | Two-sample permutation test (difference of means) |
 | `frank_energy(thetas, nx, ny, dx)` | mermin-theory | Splay + bend decomposition |
-| `estimate_ldg_params(s_values, xi, pixel_size)` | mermin-theory | Landau-de Gennes parameter estimation |
+| `estimate_ldg_params(s_values, xi, pixel_size)` | mermin-theory | Landau–de Gennes parameter estimation |
 | `build_volterra_params(a, b, c, k_elastic, ...)` | mermin-theory | Volterra-compatible parameter set |
 
 ## Building

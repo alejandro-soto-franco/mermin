@@ -28,7 +28,7 @@ CHARGE_TOLERANCE = 1e-9
 
 #: The smallest area observed anywhere in the corpus was 0.5 square pixels;
 #: 0.25 sits below every real value and above zero, so a degenerate contour
-#: surfaces here and never propagates into the Landau-de Gennes fit.
+#: surfaces here and never propagates into the Landau–de Gennes fit.
 MIN_AREA = 0.25
 
 

@@ -11,7 +11,7 @@ Facade crate that re-exports the [mermin](https://github.com/alejandro-soto-fran
 | [`mermin-orient`](https://crates.io/crates/mermin-orient) | Multiscale structure tensor and order parameter fields |
 | [`mermin-topo`](https://crates.io/crates/mermin-topo) | Topological defect detection and persistent homology |
 | [`mermin-stats`](https://crates.io/crates/mermin-stats) | Spatial statistics and correlation functions |
-| [`mermin-theory`](https://crates.io/crates/mermin-theory) | Frank energy, Landau-de Gennes fitting, activity estimation |
+| [`mermin-theory`](https://crates.io/crates/mermin-theory) | Frank energy, Landau–de Gennes fitting, activity estimation |
 | [`mermin-py`](https://crates.io/crates/mermin-py) | PyO3 Python bindings |
 
 ## Usage
