@@ -241,7 +241,7 @@ def test_probe_file_wraps_a_failure_that_surfaces_only_on_dims_access(tmp_path, 
 
 
 def test_probe_entry_finds_files_nested_below_the_target_directory(tmp_path, monkeypatch):
-    """A zip-index fetch preserves each member's archive subpath (Task 6), so
+    """A zip-index fetch preserves each member's archive subpath, so
     a multi-field source like BBBC021 puts its files one directory below
     `raw/`, inside a plate subdirectory and not directly in it.
     `iterdir()` alone would hand the reader that subdirectory itself, which

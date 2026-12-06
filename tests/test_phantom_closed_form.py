@@ -8,8 +8,7 @@ volume, so it is not marked `corpus` and runs in CI, where the golden suite
 
 Nothing here asserts anything about defect detection. `_native.detect_defects`
 does not recover the phantoms' known defect counts or charges; see the
-"Analysis Pipeline" caveat in README.md and the measurement recorded in
-`.superpowers/sdd/2026-08-04-phase4-goldens/task-5-report.md`.
+"Analysis Pipeline" caveat in README.md.
 """
 import tomllib
 from pathlib import Path

@@ -188,7 +188,7 @@ def _artefact_candidates(target: Path) -> list[Path]:
     which case the whole directory is the one candidate, since a reader
     needs the store root and not one of its chunk files), or a plain
     directory of files, possibly nested: a zip-index fetch preserves each
-    member's archive subpath (Task 6), so a multi-field source like BBBC021
+    member's archive subpath, so a multi-field source like BBBC021
     puts its files one directory below `raw/`, inside a plate subdirectory
     and not directly in `raw/`. Recursion stops at the first zarr store root
     found along a branch; it never descends into one.
