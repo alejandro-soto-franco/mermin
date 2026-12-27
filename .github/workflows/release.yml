@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - '.github/workflows/release.yml'
+      - '.gitattributes'
       - 'scripts/*release_artifacts.py'
       - 'Cargo.toml'
       - 'Cargo.lock'
