@@ -12,7 +12,7 @@ guess.
 The pixel-size and emission logic below reproduces what phase 1's corpus
 prober (`corpus/src/mermin_corpus/probe.py`) proved against ten real files.
 It is not imported from there: `corpus/**` is excluded from the maturin
-wheel build in `mermin-py/pyproject.toml`, so it never ships, but the two
+wheel build in `pyproject.toml`, so it never ships, but the two
 lessons it earned carry over unchanged:
 
 - `bioio-tifffile`'s own `physical_pixel_sizes` cannot be trusted for TIFFs.

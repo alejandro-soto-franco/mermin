@@ -9,7 +9,7 @@ regression in `mermin.roles` or `mermin.ingest` shows up against real data,
 not only the synthetic fixtures in `test_roles.py` and `test_ingest.py`.
 
 Skipped entirely, with a stated reason, when the corpus volume is not
-mounted. Marked `corpus` (declared in `mermin-py/pyproject.toml`; mirrored in
+mounted. Marked `corpus` (declared in `pyproject.toml`; mirrored in
 `tests/conftest.py::pytest_configure` since a bare `pytest tests/` run from
 the repository root has no root-level pytest config to read the former from).
 

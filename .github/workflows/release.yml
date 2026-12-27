@@ -7,6 +7,7 @@ on:
       - 'scripts/*release_artifacts.py'
       - 'Cargo.toml'
       - 'Cargo.lock'
+      - 'pyproject.toml'
       - 'mermin*/**'
       - 'python/**'
   push:
@@ -27,15 +28,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: PyO3/maturin-action@v1
         with:
-          working-directory: mermin-py
           target: ${{ matrix.target }}
-          args: --release --out dist -i python3.11 -i python3.12 -i python3.13
+          args: --release --locked --out dist -i python3.11 -i python3.12 -i python3.13
           sccache: "true"
           manylinux: auto
       - uses: actions/upload-artifact@v4
         with:
           name: wheels-linux-${{ matrix.target }}
-          path: mermin-py/dist
+          path: dist
 
   macos:
     name: Build macOS wheels (${{ matrix.target }})
@@ -47,14 +47,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: PyO3/maturin-action@v1
         with:
-          working-directory: mermin-py
           target: ${{ matrix.target }}
-          args: --release --out dist -i python3.11 -i python3.12 -i python3.13
+          args: --release --locked --out dist -i python3.11 -i python3.12 -i python3.13
           sccache: "true"
       - uses: actions/upload-artifact@v4
         with:
           name: wheels-macos-${{ matrix.target }}
-          path: mermin-py/dist
+          path: dist
 
   windows:
     name: Build Windows wheels (x86_64)
@@ -63,14 +62,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: PyO3/maturin-action@v1
         with:
-          working-directory: mermin-py
           target: x86_64
-          args: --release --out dist -i python3.11 -i python3.12 -i python3.13
+          args: --release --locked --out dist -i python3.11 -i python3.12 -i python3.13
           sccache: "true"
       - uses: actions/upload-artifact@v4
         with:
           name: wheels-windows-x86_64
-          path: mermin-py/dist
+          path: dist
 
   sdist:
     name: Build source distribution
@@ -79,13 +77,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: PyO3/maturin-action@v1
         with:
-          working-directory: mermin-py
           command: sdist
           args: --out dist
       - uses: actions/upload-artifact@v4
         with:
           name: wheels-sdist
-          path: mermin-py/dist
+          path: dist
 
   verify:
     name: Verify release artifacts
@@ -102,7 +99,18 @@ jobs:
           merge-multiple: true
           path: dist
       - name: Verify all release archives contain the Python wrapper
-        run: python scripts/check_release_artifacts.py --repo . --dist dist
+        run: |
+          python scripts/check_release_artifacts.py --repo . --dist dist
+          python - <<'PYTHON'
+          import re, tomllib, zipfile
+          from pathlib import Path
+          version = tomllib.loads(Path('Cargo.toml').read_text())['workspace']['package']['version']
+          wheels = list(Path('dist').glob('*.whl'))
+          assert len(wheels) == 15, f'Expected 15 platform/interpreter wheels, found {len(wheels)}'
+          assert [p.name for p in Path('dist').glob('*.tar.gz')] == [f'mermin-{version}.tar.gz']
+          for p in wheels:
+              assert p.name.startswith(f'mermin-{version}-'), p
+          PYTHON
       - name: Test the release gate
         run: python scripts/test_release_artifacts.py
       - name: Install and test the actual Linux CPython 3.12 wheel

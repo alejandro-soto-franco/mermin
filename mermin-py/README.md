@@ -25,7 +25,7 @@
 
 ```bash
 pip install maturin
-cd mermin-py
+cd /path/to/mermin  # workspace root
 maturin develop --release
 ```
 

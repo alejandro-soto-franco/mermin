@@ -8,7 +8,7 @@ and importing `mermin_corpus.generate` itself needs `tomlkit` (via
 `python-tests` jobs and from the standard `mermin` test environment
 (`tests/test_corpus_goldens.py`'s own module docstring documents this same
 gap for the real goldens). So the determinism claim
-`mermin-py/pyproject.toml`'s `scikit-image` floor comment makes -- that
+`pyproject.toml`'s `scikit-image` floor comment makes -- that
 `watershed`'s boundary tie-breaking is stable at and above 0.25.2 -- was
 checked by nothing in either job: the golden suite there is both
 `-m "not corpus"`-deselected and `tomlkit`-skipped.

@@ -10,6 +10,7 @@ dependencies=["numpy>=2.0","polars>=0.20"]
 [tool.maturin]
 module-name="mermin._native"
 python-source="python"
+manifest-path="mermin-py/Cargo.toml"
 """
 SOURCE = {"__init__.py": b'from ._native import answer\n',
           "pipeline.py": b"def run(): return 42\n",
@@ -40,7 +41,7 @@ def main(historical_wheel: Path | None = None):
         repo = Path(tmp)
         source=repo/"python/mermin"; source.mkdir(parents=True)
         for n,b in SOURCE.items(): (source/n).write_bytes(b)
-        p=repo/"mermin-py"; p.mkdir(); (p/"pyproject.toml").write_text(PROJECT)
+        (repo/"pyproject.toml").write_text(PROJECT)
         dist=repo/"dist"; dist.mkdir()
         w=dist/"mermin-0.5.0-cp313-cp313-linux_x86_64.whl"; s=dist/"mermin-0.5.0.tar.gz"
         wheel(w); sdist(s); check_release(repo,dist)
@@ -62,7 +63,7 @@ def main(historical_wheel: Path | None = None):
         from check_release_artifacts import package_source
         import tomllib
         repo=Path(__file__).resolve().parents[1]
-        try: check_wheel(real, package_source(repo), tomllib.loads((repo/"mermin-py/pyproject.toml").read_text())["project"])
+        try: check_wheel(real, package_source(repo), tomllib.loads((repo/"pyproject.toml").read_text())["project"])
         except ValueError as err: print("PASS rejected actual local historical native-only wheel:",err)
         else: raise AssertionError("gate accepted historical native-only wheel")
 

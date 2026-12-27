@@ -76,13 +76,15 @@ def check_sdist(path: Path, files: dict[str, bytes], project: dict) -> None:
         maturin = meta["tool"]["maturin"]
         if maturin.get("module-name") != "mermin._native":
             raise ValueError(f"{path.name}: incorrect native module name")
+        if maturin.get("manifest-path") != "mermin-py/Cargo.toml":
+            raise ValueError(f"{path.name}: incorrect native manifest path")
         if maturin.get("python-source") != "python":
             raise ValueError(f"{path.name}: sdist python-source not normalized to python")
 
 
 def check_release(repo: Path, dist: Path) -> None:
     files = package_source(repo)
-    project = tomllib.loads((repo / "mermin-py/pyproject.toml").read_text())["project"]
+    project = tomllib.loads((repo / "pyproject.toml").read_text())["project"]
     wheels = sorted(dist.glob("*.whl"))
     sdists = sorted(dist.glob("*.tar.gz"))
     if not wheels or not sdists:
