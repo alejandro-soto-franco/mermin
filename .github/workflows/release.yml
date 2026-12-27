@@ -1,13 +1,22 @@
 name: Release
 
 on:
+  pull_request:
+    paths:
+      - '.github/workflows/release.yml'
+      - '.gitattributes'
+      - 'scripts/*release_artifacts.py'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'pyproject.toml'
+      - 'mermin*/**'
+      - 'python/**'
   push:
     tags:
       - "v*"
 
 permissions:
-  id-token: write
-  contents: write
+  contents: read
 
 jobs:
   linux:
@@ -21,7 +30,7 @@ jobs:
       - uses: PyO3/maturin-action@v1
         with:
           target: ${{ matrix.target }}
-          args: --release --out dist -i python3.11 -i python3.12 -i python3.13 --manifest-path mermin-py/Cargo.toml
+          args: --release --locked --out dist -i python3.11 -i python3.12 -i python3.13
           sccache: "true"
           manylinux: auto
       - uses: actions/upload-artifact@v4
@@ -40,7 +49,7 @@ jobs:
       - uses: PyO3/maturin-action@v1
         with:
           target: ${{ matrix.target }}
-          args: --release --out dist -i python3.11 -i python3.12 -i python3.13 --manifest-path mermin-py/Cargo.toml
+          args: --release --locked --out dist -i python3.11 -i python3.12 -i python3.13
           sccache: "true"
       - uses: actions/upload-artifact@v4
         with:
@@ -55,7 +64,7 @@ jobs:
       - uses: PyO3/maturin-action@v1
         with:
           target: x86_64
-          args: --release --out dist -i python3.11 -i python3.12 -i python3.13 --manifest-path mermin-py/Cargo.toml
+          args: --release --locked --out dist -i python3.11 -i python3.12 -i python3.13
           sccache: "true"
       - uses: actions/upload-artifact@v4
         with:
@@ -70,16 +79,60 @@ jobs:
       - uses: PyO3/maturin-action@v1
         with:
           command: sdist
-          args: --out dist --manifest-path mermin-py/Cargo.toml
+          args: --out dist
       - uses: actions/upload-artifact@v4
         with:
           name: wheels-sdist
           path: dist
 
-  publish:
-    name: Publish to PyPI + create GitHub Release
+  verify:
+    name: Verify release artifacts
     runs-on: ubuntu-latest
     needs: [linux, macos, windows, sdist]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wheels-*
+          merge-multiple: true
+          path: dist
+      - name: Verify all release archives contain the Python wrapper
+        run: |
+          python scripts/check_release_artifacts.py --repo . --dist dist
+          python - <<'PYTHON'
+          import re, tomllib, zipfile
+          from pathlib import Path
+          version = tomllib.loads(Path('Cargo.toml').read_text())['workspace']['package']['version']
+          wheels = list(Path('dist').glob('*.whl'))
+          assert len(wheels) == 15, f'Expected 15 platform/interpreter wheels, found {len(wheels)}'
+          assert [p.name for p in Path('dist').glob('*.tar.gz')] == [f'mermin-{version}.tar.gz']
+          for p in wheels:
+              assert p.name.startswith(f'mermin-{version}-'), p
+          PYTHON
+      - name: Test the release gate
+        run: python scripts/test_release_artifacts.py
+      - name: Install and test the actual Linux CPython 3.12 wheel
+        run: |
+          wheels=(dist/mermin-*-cp312-cp312-manylinux*x86_64.whl)
+          test "${#wheels[@]}" = 1 && test -f "${wheels[0]}"
+          python -m pip install "${wheels[0]}" pytest
+          python -c "import mermin; from mermin import analyze, segment_nuclei; from mermin._native import analyze_shape; print(mermin.__version__, mermin.__file__)"
+          # Existing tests prepend python/ to sys.path; hide it after the archive check
+          # so collection and subprocess smoke tests exercise the installed wheel.
+          mv python python-source-checked
+          pytest tests/ -v --tb=short -m "not corpus"
+
+  publish:
+    name: Publish to PyPI + create GitHub Release
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    needs: [verify]
+    permissions:
+      id-token: write
+      contents: write
     environment:
       name: pypi
       url: https://pypi.org/project/mermin/

@@ -10,7 +10,7 @@ project's standard `pytest tests/` invocation, regardless of which drive or
 optional dependency either happens to have.
 
 It exists to close a gap the final whole-branch review found: the
-`scikit-image>=0.25.2` floor `mermin-py/pyproject.toml` declares rests on a
+`scikit-image>=0.25.2` floor `pyproject.toml` declares rests on a
 determinism claim (`skimage.segmentation.watershed`'s boundary tie-breaking
 is stable at and above 0.25.2) that no job actually checked, because the
 suite that could check it (`test_corpus_goldens.py`) is both

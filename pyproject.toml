@@ -57,7 +57,8 @@ cellpose = ["cellpose>=4.0,<5"]
 vendor-formats = ["bioio-czi>=2.0", "bioio-lif>=1.5", "bioio-nd2>=2.0"]
 
 [tool.maturin]
-python-source = "../python"
+python-source = "python"
+manifest-path = "mermin-py/Cargo.toml"
 module-name = "mermin._native"
 features = ["pyo3/extension-module"]
 exclude = ["corpus/**", "docs/**", "numerical-tests/**", "mermin-tests/**"]

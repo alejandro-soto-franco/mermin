@@ -1,0 +1,2 @@
+# Release wheels must contain identical public Python source bytes across platforms.
+python/mermin/**/*.py text eol=lf
