@@ -253,3 +253,27 @@ Python dependencies: numpy, polars, scikit-image, scipy, tifffile, and [bioio](h
 ## License
 
 MIT
+## Discrete winding and ambiguity
+
+The independent Python winding route reads the oriented integer circulation
+of each plaquette on a sampled k-atic angle field. The input is a field,
+not an image; a recovered orientation at low coherence is not guaranteed
+to represent the underlying director. On a complete periodic grid shared
+oriented edges cancel exactly in the integer discretisation, so the total
+winding is zero when every plaquette is resolved. The open-grid boundary
+must be treated separately.
+
+Use `mermin.detect_defects_winding(theta, k=2, periodic=True)` for periodic
+dual-lattice coordinates, including seam cells. Opposite-sign cores are not
+merged. Bonds exactly at a half-period, and vanishing dual averages, are
+ambiguous and rejected rather than silently counted as zero. For direct
+angle fields, `mermin.diagnose_winding` returns an integer field and explicit
+active/ambiguous masks; zero entries on ambiguous cells are placeholders.
+The native holonomy detector is a different estimator; neither detector is
+a universal image-based defect ground-truth procedure.
+
+This branch's analytic phantom tests recover the stated counts, charges and
+core positions to the declared tolerance. Independent odd-period lattice
+controls exercise torus closure, gauge shifts, periodic translation, ambiguity
+and seam merging. These are controlled numerical tests, not a claim of
+microscopy dataset validation.

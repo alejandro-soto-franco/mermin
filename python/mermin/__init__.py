@@ -33,6 +33,10 @@ __all__ = [
     "BackendUnavailableError",
     "analyze",
     "Experiment",
+    "detect_defects_winding",
+    "PlaquetteDefect",
+    "WindingDiagnostics",
+    "diagnose_winding",
 ]
 
 
@@ -72,6 +76,9 @@ def __getattr__(name: str):
             ThresholdBackend,
             resolve_backend,
         )
+        return locals()[name]
+    elif name in ("detect_defects_winding", "PlaquetteDefect", "WindingDiagnostics", "diagnose_winding"):
+        from mermin.winding import PlaquetteDefect, WindingDiagnostics, detect_defects_winding, diagnose_winding
         return locals()[name]
     elif name in ("analyze", "Experiment"):
         from mermin.pipeline import Experiment, analyze
