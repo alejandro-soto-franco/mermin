@@ -93,6 +93,8 @@ pub fn frank_energy_delaunay_py(
 /// Returns dict with all volterra parameters, plus a "json" key with the serialised form.
 #[pyfunction(name = "build_volterra_params")]
 #[pyo3(signature = (a, b, c, k_elastic, splay, bend, n_defects, image_area_um2))]
+// Preserve the established Python positional/keyword argument interface.
+#[allow(clippy::too_many_arguments)]
 pub fn build_volterra_params_py(
     py: Python<'_>,
     a: f64,
