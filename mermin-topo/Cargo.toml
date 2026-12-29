@@ -10,6 +10,7 @@ description = "Topological defect detection and persistent homology"
 readme = "README.md"
 
 [dependencies]
+thiserror = { workspace = true }
 mermin-core = { workspace = true }
 cartan-geo = { workspace = true }
 nalgebra = { workspace = true }

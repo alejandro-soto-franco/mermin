@@ -285,6 +285,7 @@ dependencies = [
  "mermin-core",
  "nalgebra",
  "serde",
+ "thiserror",
 ]
 
 [[package]]

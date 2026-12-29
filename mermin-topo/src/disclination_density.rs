@@ -32,8 +32,10 @@
 //! ```
 //!
 //! which is the Jacobian of the map from the plane into order parameter space,
-//! and its integral over any region is the enclosed charge. Verified against
-//! synthetic cores it returns +-1/2 and +-1 to four decimals.
+//! A boundary of asymptotically constant nonzero magnitude gives the
+//! topological charge after normalization; a general finite region need not
+//! have quantized integral. Synthetic nematic cores reproduce +-1/2 and +-1
+//! within the stated numerical test tolerances.
 //!
 //! # What the order parameter magnitude buys
 //!
@@ -72,7 +74,49 @@ use crate::defects::Defect;
 use mermin_core::Real;
 use std::f64::consts::PI;
 
-/// Density of topological charge on the grid, one value per cell.
+/// Invalid density inputs or an unrepresentable floating-point result.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+pub enum DensityError {
+    /// Grid dimensions or array lengths do not agree.
+    #[error("invalid density grid shape")]
+    Shape,
+    /// A normalization, magnitude, symmetry order, or threshold is invalid.
+    #[error("invalid density parameter")]
+    Parameter,
+    /// Non-finite input or output.
+    #[error("nonfinite density value")]
+    NonFinite,
+}
+
+/// Checked nematic (degree/2) density; see disclination_density.
+pub fn try_disclination_density(
+    qxx: &[Real],
+    qxy: &[Real],
+    nx: usize,
+    ny: usize,
+    s_ref: Real,
+) -> Result<Vec<Real>, DensityError> {
+    let n = nx.checked_mul(ny).ok_or(DensityError::Shape)?;
+    if nx < 3 || ny < 3 || qxx.len() != n || qxy.len() != n {
+        return Err(DensityError::Shape);
+    }
+    let squared = s_ref * s_ref;
+    if !s_ref.is_finite() || s_ref <= 0.0 || squared == 0.0 || !squared.is_finite() {
+        return Err(DensityError::Parameter);
+    }
+    if qxx.iter().chain(qxy).any(|x| !x.is_finite()) {
+        return Err(DensityError::NonFinite);
+    }
+    let out = compute_disclination_density(qxx, qxy, nx, ny, s_ref);
+    if out.iter().any(|x| !x.is_finite()) {
+        return Err(DensityError::NonFinite);
+    }
+    Ok(out)
+}
+
+/// Density of nematic topological charge (degree divided by two), one value
+/// per grid node. For symmetry order k use density_from_director.
+/// Use try_disclination_density to reject invalid numerical inputs.
 ///
 /// `qxx` and `qxy` are row-major, shaped `(ny, nx)`. `s_ref` is the order
 /// parameter far from any core, the `S_N` of the normalisation; pass the
@@ -87,12 +131,17 @@ pub fn disclination_density(
     ny: usize,
     s_ref: Real,
 ) -> Vec<Real> {
-    assert_eq!(qxx.len(), nx * ny, "qxx is not nx*ny");
-    assert_eq!(qxy.len(), nx * ny, "qxy is not nx*ny");
+    try_disclination_density(qxx, qxy, nx, ny, s_ref).expect("invalid nematic density input")
+}
+
+fn compute_disclination_density(
+    qxx: &[Real],
+    qxy: &[Real],
+    nx: usize,
+    ny: usize,
+    s_ref: Real,
+) -> Vec<Real> {
     let mut rho = vec![0.0; nx * ny];
-    if nx < 3 || ny < 3 || s_ref <= 0.0 {
-        return rho;
-    }
     let scale = 2.0 / (PI * s_ref * s_ref);
 
     // Central differences inside, one sided on the border, which is the same
@@ -142,19 +191,50 @@ pub fn density_from_director(
     k: u32,
     s_ref: Real,
 ) -> Vec<Real> {
-    assert_eq!(thetas.len(), s.len(), "angle and order fields differ in length");
-    let half = k as Real / 2.0;
+    try_density_from_director(thetas, s, nx, ny, k, s_ref).expect("invalid k-atic density input")
+}
+
+/// Checked k-atic density. The lifted phase is k*theta; a degree-n
+/// map has charge n/k. The nematic Jacobian normalization must therefore
+/// be multiplied by 2/k when reused for an arbitrary symmetry order.
+pub fn try_density_from_director(
+    thetas: &[Real],
+    s: &[Real],
+    nx: usize,
+    ny: usize,
+    k: u32,
+    s_ref: Real,
+) -> Result<Vec<Real>, DensityError> {
+    let n = nx.checked_mul(ny).ok_or(DensityError::Shape)?;
+    if nx < 3 || ny < 3 || thetas.len() != n || s.len() != n {
+        return Err(DensityError::Shape);
+    }
+    if k == 0 || s.iter().any(|m| *m < 0.0) {
+        return Err(DensityError::Parameter);
+    }
+    if thetas.iter().chain(s).any(|x| !x.is_finite()) {
+        return Err(DensityError::NonFinite);
+    }
+    let k = k as Real;
+    let period = 2.0 * PI / k;
     let qxx: Vec<Real> = thetas
         .iter()
         .zip(s)
-        .map(|(&t, &m)| 0.5 * m * (2.0 * half * t).cos())
+        .map(|(&t, &m)| 0.5 * m * (k * t.rem_euclid(period)).cos())
         .collect();
     let qxy: Vec<Real> = thetas
         .iter()
         .zip(s)
-        .map(|(&t, &m)| 0.5 * m * (2.0 * half * t).sin())
+        .map(|(&t, &m)| 0.5 * m * (k * t.rem_euclid(period)).sin())
         .collect();
-    disclination_density(&qxx, &qxy, nx, ny, s_ref)
+    let mut rho = try_disclination_density(&qxx, &qxy, nx, ny, s_ref)?;
+    for value in &mut rho {
+        *value *= 2.0 / k;
+    }
+    if rho.iter().any(|x| !x.is_finite()) {
+        return Err(DensityError::NonFinite);
+    }
+    Ok(rho)
 }
 
 /// Cores located as regions of the density, with sub-pixel centres.
@@ -170,6 +250,45 @@ pub fn density_from_director(
 /// threshold on accumulated holonomy, so 0.2 keeps half-integer cores and
 /// discards the rest.
 pub fn locate_defects_from_density(
+    rho: &[Real],
+    nx: usize,
+    ny: usize,
+    rel: Real,
+    min_charge: Real,
+) -> Vec<Defect> {
+    try_locate_defects_from_density(rho, nx, ny, rel, min_charge)
+        .expect("invalid density localization input")
+}
+
+/// Checked localization of above-threshold connected density regions.
+/// Charge is an approximate integral over the retained region only.
+pub fn try_locate_defects_from_density(
+    rho: &[Real],
+    nx: usize,
+    ny: usize,
+    rel: Real,
+    min_charge: Real,
+) -> Result<Vec<Defect>, DensityError> {
+    let n = nx.checked_mul(ny).ok_or(DensityError::Shape)?;
+    if nx == 0 || ny == 0 || rho.len() != n {
+        return Err(DensityError::Shape);
+    }
+    if !rel.is_finite() || rel <= 0.0 || rel > 1.0 || !min_charge.is_finite() || min_charge < 0.0 {
+        return Err(DensityError::Parameter);
+    }
+    if rho.iter().any(|x| !x.is_finite()) {
+        return Err(DensityError::NonFinite);
+    }
+    let out = compute_locate_defects_from_density(rho, nx, ny, rel, min_charge);
+    if out.iter().any(|d| {
+        !d.charge.is_finite() || !d.angle.is_finite() || d.position.iter().any(|x| !x.is_finite())
+    }) {
+        return Err(DensityError::NonFinite);
+    }
+    Ok(out)
+}
+
+fn compute_locate_defects_from_density(
     rho: &[Real],
     nx: usize,
     ny: usize,
@@ -216,9 +335,8 @@ pub fn locate_defects_from_density(
             }
         }
 
-        // The charge is the integral over the whole region, including the tail
-        // below the cut that the region grew from, so the sum is taken over a
-        // dilation of the region rather than the region itself.
+        // Integrate only the connected above-threshold region. The excluded
+        // tail may bias the estimated charge; it is not exact quantisation.
         let charge: Real = cells.iter().map(|&i| rho[i]).sum();
         if charge.abs() < min_charge {
             continue;
@@ -274,10 +392,7 @@ mod tests {
             let (thetas, s) = core(q, 240, 10.0, 1.0);
             let rho = density_from_director(&thetas, &s, 240, 240, 2, 1.0);
             let total: Real = rho.iter().sum();
-            assert!(
-                (total - q).abs() < 0.02,
-                "charge {q} integrated to {total}"
-            );
+            assert!((total - q).abs() < 0.02, "charge {q} integrated to {total}");
         }
     }
 
@@ -321,7 +436,10 @@ mod tests {
 
         let q_flat: Real = rho_flat.iter().sum();
         let q_var: Real = rho_var.iter().sum();
-        assert!((q_flat - 0.5).abs() < 0.02, "constant S gave charge {q_flat}");
+        assert!(
+            (q_flat - 0.5).abs() < 0.02,
+            "constant S gave charge {q_flat}"
+        );
         assert!((q_var - 0.5).abs() < 0.02, "varying S gave charge {q_var}");
 
         let (n_flat, n_var) = (support(&rho_flat), support(&rho_var));
@@ -372,7 +490,10 @@ mod tests {
         let found = locate_defects_from_density(&rho, n, n, 0.05, 0.2);
         assert_eq!(found.len(), 2, "expected two cores, got {}", found.len());
         let total: Real = found.iter().map(|d| d.charge).sum();
-        assert!(total.abs() < 0.1, "pair should be neutral, summed to {total}");
+        assert!(
+            total.abs() < 0.1,
+            "pair should be neutral, summed to {total}"
+        );
         assert!(
             found.iter().any(|d| d.charge > 0.0) && found.iter().any(|d| d.charge < 0.0),
             "expected one core of each sign"

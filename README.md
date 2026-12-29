@@ -272,6 +272,15 @@ active/ambiguous masks; zero entries on ambiguous cells are placeholders.
 The native holonomy detector is a different estimator; neither detector is
 a universal image-based defect ground-truth procedure.
 
+The native topology crate also exposes checked density estimation for arbitrary
+symmetry order k. Its phase lift has degree n and physical charge n/k (the
+nematic normalization must be scaled by 2/k for a general k-atic field).
+The separate shared-edge polygon-integral routine implements discrete
+Stokes: interior bond integrals cancel algebraically and the open-grid
+total equals the exterior contour, while the torus total vanishes.
+These are finite-region geometric integrals; a nonconstant boundary magnitude
+does not in general yield an integer winding or a quantized charge.
+
 This branch's analytic phantom tests recover the stated counts, charges and
 core positions to the declared tolerance. Independent odd-period lattice
 controls exercise torus closure, gauge shifts, periodic translation, ambiguity
