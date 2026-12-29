@@ -253,7 +253,7 @@ Python dependencies: numpy, polars, scikit-image, scipy, tifffile, and [bioio](h
 ## License
 
 MIT
-## Discrete winding and ambiguity
+## Discrete winding and ambiguity (0.6.0)
 
 The independent Python winding route reads the oriented integer circulation
 of each plaquette on a sampled k-atic angle field. The input is a field,
