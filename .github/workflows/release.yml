@@ -1,6 +1,13 @@
 name: Release
 
 on:
+  workflow_dispatch:
+    inputs:
+      publish_verified:
+        description: Publish the independently verified 0.6.0 assets
+        required: true
+        type: boolean
+        default: false
   pull_request:
     paths:
       - '.github/workflows/release.yml'
@@ -20,6 +27,7 @@ permissions:
 
 jobs:
   linux:
+    if: github.event_name != 'workflow_dispatch'
     name: Build Linux wheels (${{ matrix.target }})
     runs-on: ubuntu-latest
     strategy:
@@ -39,6 +47,7 @@ jobs:
           path: dist
 
   macos:
+    if: github.event_name != 'workflow_dispatch'
     name: Build macOS wheels (${{ matrix.target }})
     runs-on: macos-latest
     strategy:
@@ -57,6 +66,7 @@ jobs:
           path: dist
 
   windows:
+    if: github.event_name != 'workflow_dispatch'
     name: Build Windows wheels (x86_64)
     runs-on: windows-latest
     steps:
@@ -72,6 +82,7 @@ jobs:
           path: dist
 
   sdist:
+    if: github.event_name != 'workflow_dispatch'
     name: Build source distribution
     runs-on: ubuntu-latest
     steps:
@@ -154,3 +165,32 @@ jobs:
         with:
           files: dist/*
           generate_release_notes: true
+
+
+  publish_verified:
+    name: Publish independently verified Mermin 0.6.0 assets
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_verified && github.repository == 'alejandro-soto-franco/mermin'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    environment:
+      name: pypi
+      url: https://pypi.org/project/mermin/
+    steps:
+      - name: Download and verify exact qualified release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/${GITHUB_REPOSITORY}/git/ref/tags/mermin-0.6.0 --jq .object.type)" = commit
+          test "$(gh api repos/${GITHUB_REPOSITORY}/git/ref/tags/mermin-0.6.0 --jq .object.sha)" = 9c196522118d4a51fda22a28d76e79b5beb3d37d
+          mkdir dist
+          gh release download mermin-0.6.0 --repo "$GITHUB_REPOSITORY" --dir dist --pattern 'mermin-0.6.0-cp312-cp312-manylinux_2_28_x86_64.whl' --pattern 'mermin-0.6.0.tar.gz'
+          cd dist
+          printf '%s\n' \
+            '10056d6ca38bff12477909442ad976cb96b718a8b438351ae0888fb48ebd52d5  mermin-0.6.0-cp312-cp312-manylinux_2_28_x86_64.whl' \
+            'ae1b7d7c9f69b4e9897a3448d048148d8577e3c85f54ac0c205de592d5a71109  mermin-0.6.0.tar.gz' | sha256sum -c -
+          test "$(find . -maxdepth 1 -type f | wc -l)" = 2
+      - name: Publish exact files to PyPI
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
