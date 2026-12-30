@@ -21,7 +21,7 @@ mermin reads multi-channel fluorescence microscopy images (TIFF, OME-TIFF, OME-Z
 - Multiscale structure tensor: orientation $\theta(\mathbf{x})$ and coherence $C(\mathbf{x})$ fields at logarithmically spaced scales (subcellular to tissue scale)
 - $k$-atic order parameter fields: $\psi_k(\mathbf{x}, \sigma) = C \cdot e^{ik\theta}$ for arbitrary $k$
 - Nuclear ellipse fitting: aspect ratio and orientation from DAPI masks via moments of inertia
-- Topological defect detection: half-integer and integer charge defects via [cartan](https://crates.io/crates/cartan-geo) SO(3) holonomy. `mermin-topo` implements Poincaré–Hopf validation and Python exposes it. `analyze()` does not call it yet. Against phantom ground truth the detected count and total charge differ from the topological content of the field; the Analysis Pipeline section documents the discrepancy.
+- Topological defect detection: plaquette winding of a sampled angle field or native SO(3) holonomy. Winding infers charge from the oriented circulation. The holonomy route used by `analyze()` assigns a magnitude of $1/k$ per detection. See the topology comparison below.
 - Persistent homology: boundary matrix reduction on a Delaunay filtration by ascending alignment magnitude. `mermin-topo` implements it and Python exposes it; `analyze()` does not call it yet and `AnalysisResult.persistence` is always empty
 - Orientational correlation functions: $G_k(r) = \langle \cos k(\theta_i - \theta_j) \rangle$ with exponential fit for correlation length $\xi_k$
 - Ripley's $K$-function: spatial clustering analysis for defect point patterns
@@ -190,17 +190,7 @@ TIFF, OME-TIFF, OME-Zarr (nuclear + fibre channels)
       `Experiment.report()` writes a JSON summary of per-image results.
 ```
 
-`analyze()` returns per-cell shape, orientation, defect, correlation and
-theory measurements. `detect_defects` reports the windings it finds over the
-discretised director field. The count and summed charge do not recover the
-topological content of the field. The `radial_defect` phantom contains one defect of charge +1 and
-the detector returns 95 detections that sum to a total
-charge of +4.5. Merging nearby detections at radii from 3 to 15 pixels does
-not recover the true charge: at every radius tried the two detections nearest
-the true core sum to a net charge of 0.0. The detector runs to completion and
-each detection's own charge is quantised to a multiple of $1/k$ (a half-integer
-for $k=2$). A separate test checks this invariant. The detection count and the
-summed charge across detections have no physical meaning.
+`analyze()` returns per-cell shape, orientation, defect, correlation and theory measurements. Stage 5 applies the native holonomy detector at the middle structure-tensor scale. The topology comparison below gives results for analytic and image-derived fields.
 
 Neighbour-graph construction (`build_neighbor_graph`), Poincaré–Hopf validation
 and persistent homology are implemented but `analyze()` does not call them yet.
@@ -210,6 +200,55 @@ tests are implemented in `mermin-stats` and exposed to Python. Of stage 7,
 `analyze()` calls only `frank_energy` and `estimate_ldg_params`. Activity
 estimation is implemented in `mermin-theory` and exposed to Python. Plotting
 and HTML report generation (`mermin.viz`) remain to be written.
+
+## Topology on synthetic fields
+
+The phantom tests supply the same analytic director field to both
+detectors. Winding recovers each known core within the stated position
+tolerance.
+
+| Phantom | Truth | Winding | Holonomy |
+|---|---|---|---|
+| `uniform_director` | 0, $q = 0$ | 0, $q = 0$ | 0, $q = 0$ |
+| `defect_pair` | 2, $q = 0$ | 2, $q = 0$, both cores within one pixel | 2, $q = +1.0$ |
+| `radial_defect` | 1, $q = +1$ | 1, $q = +1$, core within one pixel | 2, $q = 0$ |
+| `hexatic_lattice` ($k=6$) | 0, $q = 0$ | 0, $q = 0$ | 0, $q = 0$ |
+
+The holonomy route takes each detection's sign from an off-diagonal entry of
+the holonomy matrix and fixes the magnitude at $1/k$
+(`mermin-topo/src/defects.rs`). It cannot report a $+1$ core as one
+detection when $k=2$. A pair of half-charge cores assigned the same sign
+sums to $\pm 1$.
+The winding route reads both from the circulation of wrapped bond differences
+around a plaquette, which is an integer multiple of $2\pi/k$ by construction.
+It evaluates on the dual lattice, since a core sitting on a lattice node puts
+several bond differences at exactly half the period, where the sense of the
+turn is undefined. Prior comparisons with the primal-lattice `volterra.braid_detect_defects_winding`
+returned one core for `defect_pair` and none for `radial_defect`. The
+node-centred cores put bonds at the ambiguous half-period in those fixtures.
+
+On image-derived fields, both routes depend on the recovered orientation.
+An earlier run on the synthetic images gave the following measurements.
+The `defect_pair` grating recovers at a median coherence of 0.998, and there
+the winding route returns a net charge of 0.00 against the holonomy route's
++3.00. The `radial_defect` grating recovers at a median coherence of 0.053 at
+the scale stage 5 uses, and 0.350 at $\sigma = 1$; at that coherence the
+orientation field is largely noise and both routes report hundreds of
+detections. These measurements motivate a separate check of scale selection on curved gratings.
+
+## Angle Conventions
+
+`nuclear_angle` and `elongation_angle` are measured from the opposite axis to
+the second-moment convention. An ellipse whose pixel covariance gives a
+major-axis angle $\theta = \tfrac{1}{2}\mathrm{atan2}(2C_{xy}, C_{xx}-C_{yy})$
+with rows indexed downwards, appears in `nuclear_angle` as
+$\pi/2 - \theta$ modulo $\pi$. Measured over 79 cells of a simulated tissue
+whose director is known from the model's pixels, the median absolute
+angular error is 0.34 degrees with the conversion and 22.9 degrees
+without it.
+
+`fields["theta"]` is the structure-tensor orientation and is a separate
+quantity from either.
 
 ## Independent $k$-atic measurements
 
@@ -264,8 +303,7 @@ winding is zero when every plaquette is resolved. The open-grid boundary
 must be treated separately.
 
 Use `mermin.detect_defects_winding(theta, k=2, periodic=True)` for periodic
-dual-lattice coordinates, including seam cells. Opposite-sign cores are not
-merged. Bonds exactly at a half-period, and vanishing dual averages, are
+dual-lattice coordinates, including seam cells. Merging groups only like-sign cores. Bonds exactly at a half-period, and vanishing dual averages, are
 ambiguous and rejected rather than silently counted as zero. For direct
 angle fields, `mermin.diagnose_winding` returns an integer field and explicit
 active/ambiguous masks; zero entries on ambiguous cells are placeholders.
@@ -274,12 +312,12 @@ a universal image-based defect ground-truth procedure.
 
 The native topology crate also exposes checked density estimation for arbitrary
 symmetry order k. Its phase lift has degree n and physical charge n/k (the
-nematic normalization must be scaled by 2/k for a general k-atic field).
+nematic normalisation must be scaled by 2/k for a general k-atic field).
 The separate shared-edge polygon-integral routine implements discrete
 Stokes: interior bond integrals cancel algebraically and the open-grid
 total equals the exterior contour, while the torus total vanishes.
 These are finite-region geometric integrals; a nonconstant boundary magnitude
-does not in general yield an integer winding or a quantized charge.
+does not in general yield an integer winding or a quantised charge.
 
 This branch's analytic phantom tests recover the stated counts, charges and
 core positions to the declared tolerance. Independent odd-period lattice
