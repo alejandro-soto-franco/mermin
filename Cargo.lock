@@ -212,7 +212,7 @@ dependencies = [
 
 [[package]]
 name = "mermin"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "mermin-core",
  "mermin-orient",
@@ -224,7 +224,7 @@ dependencies = [
 
 [[package]]
 name = "mermin-core"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "serde",
  "thiserror",
@@ -232,7 +232,7 @@ dependencies = [
 
 [[package]]
 name = "mermin-orient"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "mermin-core",
  "rayon",
@@ -240,7 +240,7 @@ dependencies = [
 
 [[package]]
 name = "mermin-py"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "mermin-core",
  "mermin-orient",
@@ -254,7 +254,7 @@ dependencies = [
 
 [[package]]
 name = "mermin-shape"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "mermin-core",
  "nalgebra",
@@ -262,7 +262,7 @@ dependencies = [
 
 [[package]]
 name = "mermin-stats"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "mermin-core",
  "rand 0.8.5",
@@ -270,7 +270,7 @@ dependencies = [
 
 [[package]]
 name = "mermin-theory"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "mermin-core",
  "serde",
@@ -279,7 +279,7 @@ dependencies = [
 
 [[package]]
 name = "mermin-topo"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "cartan-geo",
  "mermin-core",
