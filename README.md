@@ -1,3 +1,20 @@
+# mermin
+
+![Rust · Microscopy](https://img.shields.io/badge/Rust-Microscopy-26675f?style=flat-square)
+
+Mermin measures how neighbouring cells align in fluorescence images. It reports cell shapes, orientation correlations and defects in the orientation field. Supply the nuclear and fibre channels yourself or let the reader infer them from image metadata.
+
+The name honours [N. David Mermin](https://en.wikipedia.org/wiki/N._David_Mermin) and his work on topological defects in ordered media.
+
+[Install](#install) · [Features](#features)
+
+<img src="docs/readme/example.png" alt="Director fields around two separate defects with charges plus one half and minus one half." width="610">
+
+Analytic director fields with angle $\theta=q\varphi$ modulo $\pi$. The dashes mark a circuit around each core. The rods have no preferred end. [Figure source](docs/readme/example.tex)
+
+<details>
+<summary>Packages, documentation and build status</summary>
+
 [![CI](https://github.com/alejandro-soto-franco/mermin/actions/workflows/ci.yml/badge.svg)](https://github.com/alejandro-soto-franco/mermin/actions/workflows/ci.yml)
 [![Python](https://github.com/alejandro-soto-franco/mermin/actions/workflows/python.yml/badge.svg)](https://github.com/alejandro-soto-franco/mermin/actions/workflows/python.yml)
 [![Crates.io](https://img.shields.io/crates/v/mermin.svg)](https://crates.io/crates/mermin)
@@ -6,13 +23,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![MSRV](https://img.shields.io/badge/MSRV-1.85-blue.svg)](Cargo.toml)
 
-# mermin
-
-$k$-atic alignment analysis of fluorescence microscopy.
-
-Named after [N. David Mermin](https://en.wikipedia.org/wiki/N._David_Mermin), whose 1979 *Reviews of Modern Physics* paper "The topological theory of defects in ordered media" supplies the mathematical framework that mermin applies to experimental microscopy data.
-
-mermin reads multi-channel fluorescence microscopy images (TIFF, OME-TIFF, OME-Zarr and other formats [bioio](https://github.com/bioio-devs/bioio) supports) and analyses cell alignment. It computes per-cell shape descriptors, an orientation field with topological defect detection, an orientational correlation function, and Frank energy and Landau–de Gennes parameter estimates. File metadata resolves the nuclear and fibre channel roles unless the caller supplies them.
+</details>
 
 ## Features
 
@@ -156,16 +167,14 @@ let defects = detect_defects(&cell_thetas, nx, ny, 2, std::f64::consts::FRAC_PI_
 
 ## Crate structure
 
-| Crate | Description |
-|-------|-------------|
-| mermin | Facade crate, re-exports everything |
-| mermin-core | `CellRecord`, `ImageField`, `BoundaryContour`, `KValue`, error types |
-| mermin-shape | Minkowski tensors, Fourier decomposition, shape index, convexity |
-| mermin-orient | Multiscale structure tensor, $k$-atic order parameter fields, nuclear ellipse fitting |
-| mermin-topo | Defect detection (via [cartan-geo](https://crates.io/crates/cartan-geo) holonomy), Poincaré–Hopf validation, persistent homology |
-| mermin-stats | Orientational correlation $G_k(r)$, Ripley's $K$, spatial block bootstrap, permutation tests |
-| mermin-theory | Frank energy, Landau–de Gennes fitting, activity estimation, volterra-compatible JSON output |
-| mermin-py | PyO3 bindings exposing all crates to Python |
+- **mermin** · Facade crate, re-exports everything
+- **mermin-core** · `CellRecord`, `ImageField`, `BoundaryContour`, `KValue`, error types
+- **mermin-shape** · Minkowski tensors, Fourier decomposition, shape index, convexity
+- **mermin-orient** · Multiscale structure tensor, $k$-atic order parameter fields, nuclear ellipse fitting
+- **mermin-topo** · Defect detection (via [cartan-geo](https://crates.io/crates/cartan-geo) holonomy), Poincaré–Hopf validation, persistent homology
+- **mermin-stats** · Orientational correlation $G_k(r)$, Ripley's $K$, spatial block bootstrap, permutation tests
+- **mermin-theory** · Frank energy, Landau–de Gennes fitting, activity estimation, volterra-compatible JSON output
+- **mermin-py** · PyO3 bindings exposing all crates to Python
 
 ## Analysis pipeline
 

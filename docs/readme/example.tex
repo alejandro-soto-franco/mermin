@@ -1,0 +1,52 @@
+% pdflatex example.tex
+% pdftocairo -png -singlefile -scale-to 1480 example.pdf example
+\documentclass[11pt,border=7pt]{standalone}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\definecolor{ResearchBlue}{HTML}{2F5D9E}
+\definecolor{ResearchOrange}{HTML}{C0662B}
+\definecolor{ResearchGreen}{HTML}{3C8D5A}
+\definecolor{ResearchRed}{HTML}{A8322D}
+\definecolor{ResearchGrid}{HTML}{E5E7EA}
+\newcommand{\ResearchFigureFont}{\fontencoding{OT1}\fontfamily{cmr}\selectfont}
+\pgfplotsset{
+  research axis/.style={
+    scale only axis,
+    axis line style={black},
+    axis x line*=bottom,
+    axis y line*=left,
+    tick style={black},
+    tick align=outside,
+    xmajorgrids,
+    grid style={ResearchGrid},
+    tick label style={font=\ResearchFigureFont\footnotesize, text=black},
+    label style={font=\ResearchFigureFont\small, text=black},
+    every axis plot/.append style={line width=0.9pt}
+  }
+}
+
+\usetikzlibrary{arrows.meta,calc}
+\colorlet{b}{ResearchBlue}
+\colorlet{o}{ResearchOrange}
+\colorlet{g}{ResearchGrid}
+\begin{document}
+\begin{tikzpicture}[x=1pt,y=1pt,>=Stealth,line cap=round,line join=round]
+\path[use as bounding box] (0,0) rectangle (264,176);
+\node[font=\bfseries] at (132,166) {One circuit around a nematic defect};
+
+\foreach \cx/\q/\col/\sign in {68/.5/b/+,196/-.5/o/-}{
+ \begin{scope}[shift={(\cx,91)}]
+ \foreach \i in {-4,...,4} \foreach \j in {-4,...,4}{
+ \pgfmathtruncatemacro{\r}{\i*\i+\j*\j}
+ \ifnum\r>0\ifnum\r<21
+ \pgfmathsetmacro{\a}{\q*atan2(\j,\i)}
+ \draw[\col,line width=1.5pt] (\i*12,\j*12) ++(\a:-4.3pt)--++(\a:8.6pt);
+ \fi\fi}
+ \draw[black,densely dashed] (0,0) circle(29pt);
+ \fill (0,0) circle(2pt);
+ \node at (0,-68) {$q=\sign\frac12$};
+ \end{scope}}
+
+\end{tikzpicture}
+\end{document}
